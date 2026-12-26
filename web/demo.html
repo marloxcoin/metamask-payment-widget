@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MetaMask payment widget demo</title>
+  <script src="./metamask-pay-widget.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #fafaf9;
+      color: #1c1917;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { margin: 0 0 8px; font-size: 1.8rem; }
+    .lead { margin: 0 0 20px; color: #44403c; max-width: 72ch; }
+    .note {
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 28px;
+    }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
+    pre {
+      background: #1c1917;
+      color: #fafaf9;
+      padding: 12px 14px;
+      border-radius: 10px;
+      overflow: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    section h2 { font-size: 1.05rem; margin: 0 0 6px; }
+    section p { margin: 0 0 12px; color: #57534e; font-size: 0.92rem; }
+    #event-log {
+      margin-top: 32px;
+      background: #1c1917;
+      color: #f5f5f4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      min-height: 120px;
+      max-height: 320px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+    }
+    .log-head { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; }
+    .log-head h2 { margin: 0; font-size: 1.1rem; }
+    .log-head button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MetaMask payment widget</h1>
+    <p class="lead">Embeddable <code>&lt;metamask-pay-widget&gt;</code> examples: inline USDC, modal ETH, and a Snap-confirmed payment. Payments are signed and sent by the visitor's MetaMask wallet.</p>
+
+    <div class="note">
+      <strong>Saved wallet addresses (tap Copy to add to MetaMask Contacts):</strong>
+      <div style="display:grid; gap:8px; margin:10px 0 14px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span><strong>Receiving wallet:</strong></span>
+          <code>0xbfe9af3ca746ca173266c2838cb3c62211af33a2</code>
+          <button type="button" onclick="navigator.clipboard.writeText('0xbfe9af3ca746ca173266c2838cb3c62211af33a2'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500);" style="font:inherit; padding:4px 10px; border-radius:6px; border:1px solid #d6d3d1; background:#fff; cursor:pointer;">Copy</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span><strong>Source / reference wallet:</strong></span>
+          <code>0xcA8Fa8f0b631EcdB18Cda619C4Fc9d197c8aFfCa</code>
+          <button type="button" onclick="navigator.clipboard.writeText('0xcA8Fa8f0b631EcdB18Cda619C4Fc9d197c8aFfCa'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500);" style="font:inherit; padding:4px 10px; border-radius:6px; border:1px solid #d6d3d1; background:#fff; cursor:pointer;">Copy</button>
+        </div>
+      </div>
+      <pre>&lt;script src="metamask-pay-widget.js"&gt;&lt;/script&gt;
+&lt;metamask-pay-widget recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2" token="USDC" amount="10000"&gt;&lt;/metamask-pay-widget&gt;</pre>
+    </div>
+
+    <div class="grid">
+      <section id="inline-usdc">
+        <h2>Inline USDC payment</h2>
+        <p>Default token is USDC on Ethereum Mainnet. The amount can be edited.</p>
+        <metamask-pay-widget
+          id="widget-usdc"
+          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          token="USDC"
+          amount="10000"
+          chain-id="0x1">
+        </metamask-pay-widget>
+      </section>
+
+      <section id="modal-eth">
+        <h2>Modal ETH payment</h2>
+        <p><code>modal="true"</code> shows a button that opens the payment dialog.</p>
+        <metamask-pay-widget
+          id="widget-eth"
+          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          token="ETH"
+          amount="0.05"
+          modal="true"
+          label="Pay with ETH">
+        </metamask-pay-widget>
+      </section>
+
+      <section id="snap-enabled">
+        <h2>Snap-confirmed payment</h2>
+        <p>With <code>snap-id</code>, the companion Snap asks for confirmation before the transaction is sent. Serve the Snap from <code>snap/</code> locally.</p>
+        <metamask-pay-widget
+          id="widget-snap"
+          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          token="USDC"
+          amount="25"
+          snap-id="local:http://localhost:8080"
+          theme="dark"
+          label="Pay with Snap confirmation">
+        </metamask-pay-widget>
+      </section>
+    </div>
+
+
+    <section id="thirdweb-swap" style="margin-top: 32px;">
+      <h2>Swap &amp; Bridge (thirdweb)</h2>
+      <p>Swap or bridge tokens directly before paying.</p>
+      <div style="background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; overflow: hidden;">
+        <iframe
+          src="https://thirdweb.com/bridge/swap-widget?sellChain=1&sellTokenAddress=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48&sellAmount=10000"
+          height="700px"
+          width="100%"
+          style="border: 0; display: block;"
+          title="thirdweb Swap Widget"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
+
+    <div class="log-head">
+      <h2>Event log</h2>
+      <button type="button" id="clear-log">Clear</button>
+    </div>
+    <div id="event-log" aria-live="polite">Waiting for widget events…</div>
+  </main>
+
+  <script>
+    (function () {
+      var log = document.getElementById("event-log");
+      var first = true;
+      ["mm-connected", "mm-snap-invoked", "mm-tx-submitted", "mm-error"].forEach(function (name) {
+        document.addEventListener(name, function (event) {
+          if (first) { log.textContent = ""; first = false; }
+          var source = event.target && event.target.id ? event.target.id : "widget";
+          var line = new Date().toLocaleTimeString() + "  " + name + "  [" + source + "]  " + JSON.stringify(event.detail);
+          log.textContent += line + "\n";
+          log.scrollTop = log.scrollHeight;
+        });
+      });
+      document.getElementById("clear-log").addEventListener("click", function () {
+        log.textContent = "";
+        first = false;
+      });
+    })();
+  </script>
+</body>
+</html>

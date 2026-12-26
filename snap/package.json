@@ -1,0 +1,21 @@
+{
+  "name": "metamask-payment-confirmation-snap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Companion MetaMask Snap that asks the user to confirm a payment before the widget sends it.",
+  "main": "dist/bundle.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MetaMask/snaps.git"
+  },
+  "scripts": {
+    "build": "mm-snap build",
+    "serve": "mm-snap serve",
+    "start": "mm-snap serve"
+  },
+  "devDependencies": {
+    "@metamask/snaps-cli": "^7.0.0",
+    "@metamask/snaps-sdk": "^7.0.0",
+    "typescript": "^5.4.0"
+  }
+}
