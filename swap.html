@@ -86,6 +86,7 @@ a { color: #4b32c3; }
     <label for="tokenSelect">Token</label>
     <select id="tokenSelect">
       <option value="USDC" selected>USDC</option>
+      <option value="MUSD">Ethereum — mUSD (MetaMask USD)</option>
       <option value="NATIVE">ETH</option>
     </select>
     <p id="tokenMeta" class="small mono"></p>
@@ -254,10 +255,41 @@ a { color: #4b32c3; }
     return CHAINS[Number($("chainSelect").value)] || CHAINS[1];
   }
 
+  const MUSD = {
+    chainId: 1,
+    tokenAddress: "0xacA92E438df0B2401fF60dA7E4337B687a2435DA",
+    decimals: 6,
+    symbol: "mUSD",
+  };
+
+  let prevChainValue = null;
+  let prevTokenValue = null;
+
+  function reconcileMusdSelection() {
+    const chainSel = $("chainSelect");
+    const tokenSel = $("tokenSelect");
+    if (prevChainValue === null) {
+      prevChainValue = chainSel.value;
+      prevTokenValue = tokenSel.value;
+    }
+    if (tokenSel.value === "MUSD" && chainSel.value !== "1") {
+      const choseMusd = prevTokenValue !== "MUSD";
+      const changedChain = prevChainValue !== chainSel.value;
+      if (changedChain && !choseMusd) tokenSel.value = "USDC";
+      else chainSel.value = "1";
+    }
+    prevChainValue = chainSel.value;
+    prevTokenValue = tokenSel.value;
+  }
+
   function selectedToken() {
     const chain = selectedChain();
-    if ($("tokenSelect").value === "NATIVE") {
+    const choice = $("tokenSelect").value;
+    if (choice === "NATIVE") {
       return { kind: "NATIVE", symbol: chain.native, decimals: 18, address: null };
+    }
+    if (choice === "MUSD") {
+      return { kind: "MUSD", symbol: MUSD.symbol, decimals: MUSD.decimals, address: MUSD.tokenAddress };
     }
     return { kind: "USDC", symbol: "USDC", decimals: 6, address: chain.usdc };
   }
@@ -281,7 +313,7 @@ a { color: #4b32c3; }
     } catch (_) {
       usableAmount = "";
     }
-    return buildSwapUrl(chain.id, token.kind === "USDC" ? token.address : null, usableAmount);
+    return buildSwapUrl(chain.id, token.kind === "NATIVE" ? null : token.address, usableAmount);
   }
 
   function setText(id, text, cls) {
@@ -313,14 +345,15 @@ a { color: #4b32c3; }
   }
 
   function refresh() {
+    reconcileMusdSelection();
     const chain = selectedChain();
     const token = selectedToken();
     const nativeOpt = $("tokenSelect").querySelector('option[value="NATIVE"]');
     nativeOpt.textContent = chain.native;
 
-    $("tokenMeta").textContent = token.kind === "USDC"
-      ? "USDC on " + chain.name + ": " + token.address + " · 6 decimals · chain " + chain.id + " / " + chain.hex
-      : token.symbol + " on " + chain.name + " · 18 decimals · chain " + chain.id + " / " + chain.hex;
+    $("tokenMeta").textContent = token.kind === "NATIVE"
+      ? token.symbol + " on " + chain.name + " · 18 decimals · chain " + chain.id + " / " + chain.hex
+      : token.symbol + " on " + chain.name + ": " + token.address + " · " + token.decimals + " decimals · chain " + chain.id + " / " + chain.hex;
 
     const to = $("toAddress").value.trim();
     if (!to) setText("toStatus", "Enter a recipient address.", "small bad");
@@ -617,6 +650,7 @@ a { color: #4b32c3; }
 
   window.WalletSwap = {
     CHAINS,
+    MUSD,
     parseUnits,
     formatUnits,
     encodeTransfer,
@@ -629,7 +663,6 @@ a { color: #4b32c3; }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
-
   </script>
 </body>
 </html>

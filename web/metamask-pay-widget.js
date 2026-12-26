@@ -1,7 +1,7 @@
 /**
  * <metamask-pay-widget>
  * Zero-dependency, embeddable MetaMask payment widget (open Shadow DOM).
- * Sends ETH or ERC-20 (default USDC) payments through the user's MetaMask wallet,
+ * Sends ETH or ERC-20 (default USDC, or MetaMask USD / mUSD) payments through the user's MetaMask wallet,
  * with optional MetaMask Snaps confirmation before the transaction.
  *
  * No private keys, API keys, or secrets belong in this file or in page markup.
@@ -9,7 +9,7 @@
  *
  * Attributes:
  *   recipient        Ethereum receiving address (0x + 40 hex chars). Required to pay.
- *   token            "USDC" (default) or "ETH".
+ *   token            "USDC" (default), "ETH", or "MUSD" (MetaMask USD, mUSD).
  *   amount           Default payment amount, editable unless lock-amount="true".
  *   lock-amount      "true" makes the amount read-only.
  *   chain-id         Hex chain id, default "0x1" (Ethereum Mainnet).
@@ -34,6 +34,7 @@
 
   var DEFAULT_CHAIN_ID = "0x1";
   var DEFAULT_USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+  var DEFAULT_MUSD = "0xacA92E438df0B2401fF60dA7E4337B687a2435DA";
   var TRANSFER_SELECTOR = "0xa9059cbb";
   var ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
   var DOWNLOAD_URL = "https://metamask.io/download/";
@@ -313,7 +314,13 @@
 
     get token() {
       var t = String(this.getAttribute("token") || "USDC").trim().toUpperCase();
-      return t === "ETH" ? "ETH" : "USDC";
+      if (t === "ETH") return "ETH";
+      if (t === "MUSD") return "MUSD";
+      return "USDC";
+    }
+
+    get tokenSymbol() {
+      return this.token === "MUSD" ? "mUSD" : this.token;
     }
 
     get decimals() {
@@ -333,7 +340,10 @@
     }
 
     get tokenContract() {
-      return String(this.getAttribute("usdc-contract") || DEFAULT_USDC).trim();
+      var override = this.getAttribute("usdc-contract");
+      if (override !== null && String(override).trim() !== "") return String(override).trim();
+      if (this.token === "MUSD") return DEFAULT_MUSD;
+      return DEFAULT_USDC;
     }
 
     get snapId() {
@@ -436,7 +446,7 @@
       e.title.textContent = this.labelText;
       if (e.trigger) e.trigger.textContent = this.labelText;
       e.pay.textContent = this.labelText;
-      e.token.textContent = this.token;
+      e.token.textContent = this.tokenSymbol;
       if (!this._amountEdited) e.amount.value = this.getAttribute("amount") || "";
       e.amount.readOnly = this.amountLocked;
       if (this.amountLocked) e.amount.setAttribute("aria-readonly", "true");

@@ -60,7 +60,7 @@
 <body>
   <main>
     <h1>MetaMask payment widget</h1>
-    <p class="lead">Embeddable <code>&lt;metamask-pay-widget&gt;</code> examples: inline USDC, modal ETH, and a Snap-confirmed payment. Payments are signed and sent by the visitor's MetaMask wallet.</p>
+    <p class="lead">Embeddable <code>&lt;metamask-pay-widget&gt;</code> examples: inline USDC, MetaMask USD (mUSD), modal ETH, and a Snap-confirmed payment. Payments are signed and sent by the visitor's MetaMask wallet.</p>
 
     <div class="note">
       <strong>Saved wallet addresses (tap Copy to add to MetaMask Contacts):</strong>
@@ -91,6 +91,23 @@
           amount="10000"
           chain-id="0x1">
         </metamask-pay-widget>
+      </section>
+
+
+      <section id="inline-musd">
+        <h2>MetaMask USD (mUSD) payment</h2>
+        <p>Pay with MetaMask USD (mUSD) on Ethereum Mainnet. The amount can be edited. mUSD is a token contract, not a wallet recipient.</p>
+        <metamask-pay-widget
+          id="widget-musd"
+          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          token="MUSD"
+          amount="100"
+          chain-id="0x1">
+        </metamask-pay-widget>
+        <p style="margin-top:12px;">
+          <a href="https://link.metamask.io/asset?assetId=eip155%3A1%2Ferc20%3A0xacA92E438df0B2401fF60dA7E4337B687a2435DA" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; border-radius:10px; border:1px solid #d6d3d1; background:#fff; color:#1c1917; text-decoration:none; font-weight:650;">Import mUSD in MetaMask</a>
+        </p>
+        <p class="small" style="margin-top:8px;"><code>0xacA92E438df0B2401fF60dA7E4337B687a2435DA</code> · 6 decimals · Ethereum Mainnet</p>
       </section>
 
       <section id="modal-eth">
