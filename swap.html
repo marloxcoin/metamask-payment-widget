@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet Swap &amp; Transfer</title>
+  <style>
+:root { color-scheme: light; --ink:#1b1b1f; --muted:#5c5c66; --line:#e4e1ea; --bg:#f6f4f8; --card:#fff; --accent:#6b4eff; --warn:#8a4b00; --warnbg:#fff4e5; --ok:#0d6b3c; --bad:#9b1c1c; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+main { max-width: 720px; margin: 0 auto; padding: 16px 14px 48px; }
+h1 { font-size: 1.45rem; margin: 8px 0 6px; }
+h2 { font-size: 1.08rem; margin: 0 0 10px; }
+p, li { line-height: 1.45; }
+.lead, .note { color: var(--muted); font-size: 0.95rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; }
+label { display:block; font-weight: 650; margin: 10px 0 6px; font-size: 0.95rem; }
+input, select, button { font: inherit; }
+input, select { width: 100%; min-height: 46px; border: 1px solid #cfcad8; border-radius: 12px; padding: 10px 12px; background: #fff; }
+.row { display:flex; gap: 8px; align-items: stretch; }
+.row input { flex: 1; min-width: 0; }
+button, .btnlink { min-height: 46px; border-radius: 12px; border: 0; padding: 10px 14px; cursor: pointer; font-weight: 650; }
+button { background: var(--accent); color: #fff; }
+button.secondary, .btnlink.secondary { background: #efeafc; color: #3b2a86; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+.btnlink { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; background: var(--accent); color:#fff; margin-top: 8px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86rem; word-break: break-all; }
+.pill { display:inline-block; background:#f1eef8; border-radius: 999px; padding: 4px 10px; font-size: 0.82rem; margin-top: 6px; }
+.warn { background: var(--warnbg); color: var(--warn); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.tabs { display:flex; gap: 8px; margin: 14px 0 0; }
+.tabs button { flex:1; background:#ece8f4; color:#2c2c34; }
+.tabs button[aria-selected="true"] { background: var(--accent); color:#fff; }
+iframe { width:100%; height: 700px; border: 0; border-radius: 12px; background:#fff; }
+details.card summary { font-weight: 700; cursor: pointer; min-height: 32px; }
+.small { font-size: 0.88rem; color: var(--muted); }
+#status, #txResult, #balanceResult { margin-top: 8px; }
+a { color: #4b32c3; }
+.hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<main>
+  <h1>Wallet Swap &amp; Transfer</h1>
+  <p class="lead">Swap or send using a connected wallet. Typing a wallet address does not give this page permission to move that wallet’s funds. Only the wallet connected in MetaMask can sign a swap or a transfer.</p>
+
+  <section class="card" aria-labelledby="from-label">
+    <h2 id="from-label">From wallet</h2>
+    <p class="small">Connected MetaMask account. This is the only account that can sign.</p>
+    <div class="row">
+      <input id="connectedAddress" class="mono" readonly placeholder="Not connected" aria-label="Connected MetaMask address">
+      <button id="connectBtn" type="button">Connect MetaMask</button>
+    </div>
+    <p id="connectStatus" class="small">MetaMask is not connected.</p>
+
+    <label for="fromRef">Reference From address (optional)</label>
+    <div class="row">
+      <input id="fromRef" class="mono" value="0xcA8Fa8f0b631EcdB18Cda619C4Fc9d197c8aFfCa" spellcheck="false" autocomplete="off" inputmode="text">
+      <button id="copyFrom" class="secondary" type="button">Copy</button>
+    </div>
+    <p class="note">This reference address is only a label to compare against. If the connected wallet does not match it, MetaMask can only sign for the connected wallet. This page will never debit a different address.</p>
+    <div id="mismatchWarn" class="warn hidden" role="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>To wallet</h2>
+    <label for="toAddress">Recipient address</label>
+    <div class="row">
+      <input id="toAddress" class="mono" value="0xbfe9af3ca746ca173266c2838cb3c62211af33a2" spellcheck="false" autocomplete="off">
+      <button id="copyTo" class="secondary" type="button">Copy</button>
+    </div>
+    <p id="toStatus" class="small"></p>
+  </section>
+
+  <section class="card">
+    <h2>Network &amp; Token</h2>
+    <label for="chainSelect">Network</label>
+    <select id="chainSelect">
+      <option value="1" selected>Ethereum Mainnet (1 / 0x1)</option>
+      <option value="8453">Base (8453 / 0x2105)</option>
+      <option value="137">Polygon (137 / 0x89)</option>
+      <option value="42161">Arbitrum One (42161 / 0xa4b1)</option>
+    </select>
+    <label for="tokenSelect">Token</label>
+    <select id="tokenSelect">
+      <option value="USDC" selected>USDC</option>
+      <option value="NATIVE">ETH</option>
+    </select>
+    <p id="tokenMeta" class="small mono"></p>
+
+    <label for="amount">Amount</label>
+    <input id="amount" value="10000" inputmode="decimal" autocomplete="off">
+    <p id="amountStatus" class="small"></p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Actions">
+    <button id="tabSwap" type="button" role="tab" aria-selected="true" aria-controls="panelSwap">Swap &amp; Bridge</button>
+    <button id="tabTransfer" type="button" role="tab" aria-selected="false" aria-controls="panelTransfer">Direct Transfer</button>
+  </div>
+
+  <section id="panelSwap" class="card" role="tabpanel">
+    <h2>Swap &amp; Bridge (thirdweb)</h2>
+    <p class="note">The swap runs inside the thirdweb widget, and only after you connect a wallet there and approve it. The widget swaps from the wallet that is connected in it. It cannot pull funds from an address that is only typed on this page. thirdweb does not take a custom recipient in this link, so after a swap, use Direct Transfer if you need to send the result to the To wallet.</p>
+    <p class="small">Widget link</p>
+    <p id="swapUrlText" class="mono"></p>
+    <a id="openSwap" class="btnlink" target="_blank" rel="noopener noreferrer">Open Swap in MetaMask Browser</a>
+    <p class="small">On iPhone, MetaMask’s browser opens https links. Paste or open this link in the MetaMask app’s Browser tab.</p>
+    <iframe id="swapFrame" title="thirdweb Swap and Bridge widget" height="700" width="100%" style="border: 0;" allow="clipboard-write"></iframe>
+  </section>
+
+  <section id="panelTransfer" class="card hidden" role="tabpanel">
+    <h2>Direct Transfer (MetaMask)</h2>
+    <p class="note">This sends from the connected MetaMask account only. MetaMask will ask you to confirm. Nothing is sent until you approve it in MetaMask.</p>
+    <p id="transferSummary" class="mono"></p>
+    <button id="sendBtn" type="button">Send with MetaMask</button>
+    <div id="status" role="status"></div>
+    <div id="txResult"></div>
+  </section>
+
+  <details class="card">
+    <summary>Advanced (Infura RPC Balance Check &amp; Embedded Wallet)</summary>
+    <p class="note">Optional read-only balance check. Paste an Infura API key if you have one. It stays in memory for this page only and is never saved.</p>
+    <label for="infuraKey">Infura API key (optional)</label>
+    <input id="infuraKey" type="password" autocomplete="off" placeholder="Not saved">
+    <label for="balanceTarget">Address to check</label>
+    <select id="balanceTarget">
+      <option value="connected">Connected wallet</option>
+      <option value="from">Reference From address</option>
+      <option value="to" selected>To wallet</option>
+    </select>
+    <button id="balanceBtn" type="button" class="secondary">Check balance</button>
+    <div id="balanceResult" class="mono"></div>
+    <p class="small">Infura JSON-RPC pattern: <span class="mono">https://&lt;network&gt;.infura.io/v3/&lt;API_KEY&gt;</span>. This page uses <span class="mono">mainnet</span>, <span class="mono">base-mainnet</span>, <span class="mono">polygon-mainnet</span>, and <span class="mono">arbitrum-mainnet</span>.</p>
+    <h2>MetaMask Embedded Wallets (Web3Auth)</h2>
+    <p class="note">The Embedded Wallet SDK quickstart adds social or email sign-in without the MetaMask extension. It uses <span class="mono">@web3auth/modal</span>, a client ID from the MetaMask Developer Dashboard, and Wagmi hooks such as <span class="mono">useConnection</span>, <span class="mono">useSendTransaction</span>, and <span class="mono">useSwitchChain</span>. This page does not include a client ID and does not create an embedded wallet. If you add that later, the signed-in embedded wallet still has to approve each swap or transfer. An address alone is never enough to move funds.</p>
+  </details>
+</main>
+
+  <script>
+(() => {
+  "use strict";
+
+  const CHAINS = {
+    1: {
+      id: 1,
+      hex: "0x1",
+      name: "Ethereum Mainnet",
+      native: "ETH",
+      usdc: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      infuraHost: "mainnet.infura.io",
+      explorer: "https://etherscan.io",
+      rpc: "https://ethereum-rpc.publicnode.com",
+    },
+    8453: {
+      id: 8453,
+      hex: "0x2105",
+      name: "Base",
+      native: "ETH",
+      usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      infuraHost: "base-mainnet.infura.io",
+      explorer: "https://basescan.org",
+      rpc: "https://mainnet.base.org",
+    },
+    137: {
+      id: 137,
+      hex: "0x89",
+      name: "Polygon",
+      native: "POL",
+      usdc: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+      infuraHost: "polygon-mainnet.infura.io",
+      explorer: "https://polygonscan.com",
+      rpc: "https://polygon-rpc.com",
+    },
+    42161: {
+      id: 42161,
+      hex: "0xa4b1",
+      name: "Arbitrum One",
+      native: "ETH",
+      usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      infuraHost: "arbitrum-mainnet.infura.io",
+      explorer: "https://arbiscan.io",
+      rpc: "https://arb1.arbitrum.io/rpc",
+    },
+  };
+
+  const TRANSFER_SELECTOR = "0xa9059cbb";
+  const BALANCE_OF_SELECTOR = "0x70a08231";
+
+  const state = {
+    provider: null,
+    connected: "",
+    announced: [],
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function isAddress(value) {
+    return /^0x[0-9a-fA-F]{40}$/.test(String(value || "").trim());
+  }
+
+  function sameAddress(a, b) {
+    return isAddress(a) && isAddress(b) && a.trim().toLowerCase() === b.trim().toLowerCase();
+  }
+
+  function pad32(hexNoPrefix) {
+    return hexNoPrefix.replace(/^0x/, "").padStart(64, "0");
+  }
+
+  function toHex(value) {
+    return "0x" + BigInt(value).toString(16);
+  }
+
+  function parseUnits(amount, decimals) {
+    const raw = String(amount || "").trim();
+    if (!/^\d+(\.\d+)?$/.test(raw)) {
+      throw new Error("Enter a positive amount, using digits and an optional decimal point.");
+    }
+    const parts = raw.split(".");
+    const whole = parts[0];
+    const frac = parts[1] || "";
+    if (frac.length > decimals) {
+      throw new Error("This token supports at most " + decimals + " decimal places.");
+    }
+    const padded = frac.padEnd(decimals, "0");
+    const units = BigInt(whole + padded);
+    if (units <= 0n) throw new Error("Amount must be greater than zero.");
+    return units;
+  }
+
+  function formatUnits(units, decimals) {
+    const neg = units < 0n;
+    let n = neg ? -units : units;
+    const base = 10n ** BigInt(decimals);
+    const whole = n / base;
+    let frac = (n % base).toString().padStart(decimals, "0").replace(/0+$/, "");
+    return (neg ? "-" : "") + whole.toString() + (frac ? "." + frac : "");
+  }
+
+  function encodeTransfer(recipient, amountUnits) {
+    if (!isAddress(recipient)) throw new Error("Recipient must be 0x followed by 40 hex characters.");
+    const to = pad32(recipient.trim().toLowerCase());
+    const amt = pad32(BigInt(amountUnits).toString(16));
+    return TRANSFER_SELECTOR + to + amt;
+  }
+
+  function encodeBalanceOf(owner) {
+    if (!isAddress(owner)) throw new Error("Address must be 0x followed by 40 hex characters.");
+    return BALANCE_OF_SELECTOR + pad32(owner.trim().toLowerCase());
+  }
+
+  function selectedChain() {
+    return CHAINS[Number($("chainSelect").value)] || CHAINS[1];
+  }
+
+  function selectedToken() {
+    const chain = selectedChain();
+    if ($("tokenSelect").value === "NATIVE") {
+      return { kind: "NATIVE", symbol: chain.native, decimals: 18, address: null };
+    }
+    return { kind: "USDC", symbol: "USDC", decimals: 6, address: chain.usdc };
+  }
+
+  function buildSwapUrl(chainId, tokenAddress, amount) {
+    const params = new URLSearchParams();
+    params.set("sellChain", String(chainId));
+    if (tokenAddress) params.set("sellTokenAddress", tokenAddress);
+    if (amount) params.set("sellAmount", String(amount));
+    return "https://thirdweb.com/bridge/swap-widget?" + params.toString();
+  }
+
+  function currentSwapUrl() {
+    const chain = selectedChain();
+    const token = selectedToken();
+    const amount = $("amount").value.trim();
+    let usableAmount = "";
+    try {
+      parseUnits(amount, token.decimals);
+      usableAmount = amount;
+    } catch (_) {
+      usableAmount = "";
+    }
+    return buildSwapUrl(chain.id, token.kind === "USDC" ? token.address : null, usableAmount);
+  }
+
+  function setText(id, text, cls) {
+    const el = $(id);
+    el.textContent = text;
+    el.className = cls || el.className;
+  }
+
+  function updateMismatch() {
+    const box = $("mismatchWarn");
+    const ref = $("fromRef").value.trim();
+    if (!state.connected) {
+      box.classList.add("hidden");
+      box.textContent = "";
+      return;
+    }
+    if (ref && !isAddress(ref)) {
+      box.classList.remove("hidden");
+      box.textContent = "The reference From address is not a valid 0x address. It is ignored for signing. MetaMask can only sign for the connected wallet " + state.connected + ".";
+      return;
+    }
+    if (ref && !sameAddress(ref, state.connected)) {
+      box.classList.remove("hidden");
+      box.textContent = "The connected MetaMask account " + state.connected + " does not match the reference From address " + ref + ". MetaMask can only sign for the connected wallet. This page will not debit the reference address.";
+      return;
+    }
+    box.classList.add("hidden");
+    box.textContent = "";
+  }
+
+  function refresh() {
+    const chain = selectedChain();
+    const token = selectedToken();
+    const nativeOpt = $("tokenSelect").querySelector('option[value="NATIVE"]');
+    nativeOpt.textContent = chain.native;
+
+    $("tokenMeta").textContent = token.kind === "USDC"
+      ? "USDC on " + chain.name + ": " + token.address + " · 6 decimals · chain " + chain.id + " / " + chain.hex
+      : token.symbol + " on " + chain.name + " · 18 decimals · chain " + chain.id + " / " + chain.hex;
+
+    const to = $("toAddress").value.trim();
+    if (!to) setText("toStatus", "Enter a recipient address.", "small bad");
+    else if (!isAddress(to)) setText("toStatus", "Recipient must be 0x followed by 40 hex characters.", "small bad");
+    else setText("toStatus", "Recipient address looks valid.", "small ok");
+
+    let units = null;
+    try {
+      units = parseUnits($("amount").value, token.decimals);
+      setText("amountStatus", $("amount").value.trim() + " " + token.symbol + " = " + units.toString() + " base units (" + toHex(units) + ").", "small ok");
+    } catch (err) {
+      setText("amountStatus", err.message, "small bad");
+    }
+
+    const url = currentSwapUrl();
+    $("swapUrlText").textContent = url;
+    $("openSwap").href = url;
+    const frame = $("swapFrame");
+    if (frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+
+    const fromShown = state.connected || "not connected";
+    $("transferSummary").textContent =
+      "From (signer): " + fromShown +
+      "\nTo: " + (to || "—") +
+      "\nNetwork: " + chain.name + " (" + chain.id + ")" +
+      "\nToken: " + token.symbol +
+      "\nAmount: " + $("amount").value.trim() +
+      (units !== null ? " (" + units.toString() + " base units)" : "");
+
+    $("connectedAddress").value = state.connected || "";
+    updateMismatch();
+  }
+
+  function pickProvider() {
+    const metamask = state.announced.find((p) => p.info && (p.info.rdns === "io.metamask" || /metamask/i.test(p.info.name || "")));
+    if (metamask) return metamask.provider;
+    if (state.announced.length === 1) return state.announced[0].provider;
+    if (window.ethereum) {
+      if (Array.isArray(window.ethereum.providers)) {
+        const found = window.ethereum.providers.find((p) => p && p.isMetaMask);
+        if (found) return found;
+      }
+      return window.ethereum;
+    }
+    return null;
+  }
+
+  function bindProviderEvents(provider) {
+    if (!provider || provider.__walletSwapBound) return;
+    provider.__walletSwapBound = true;
+    if (typeof provider.on === "function") {
+      provider.on("accountsChanged", (accounts) => {
+        state.connected = Array.isArray(accounts) && accounts[0] ? accounts[0] : "";
+        $("connectStatus").textContent = state.connected
+          ? "Connected: " + state.connected
+          : "MetaMask is not connected.";
+        refresh();
+      });
+      provider.on("chainChanged", () => refresh());
+    }
+  }
+
+  async function connectWallet() {
+    const provider = pickProvider();
+    if (!provider) {
+      $("connectStatus").textContent = "MetaMask was not found in this browser. Open this page from the MetaMask app’s Browser tab, or use a browser with the MetaMask extension.";
+      return null;
+    }
+    state.provider = provider;
+    bindProviderEvents(provider);
+    try {
+      const accounts = await provider.request({ method: "eth_requestAccounts" });
+      state.connected = Array.isArray(accounts) && accounts[0] ? accounts[0] : "";
+      $("connectStatus").textContent = state.connected
+        ? "Connected: " + state.connected
+        : "MetaMask did not return an account.";
+      refresh();
+      return state.connected || null;
+    } catch (err) {
+      if (err && (err.code === 4001 || err.code === "4001")) {
+        $("connectStatus").textContent = "Connection request was rejected in MetaMask.";
+      } else {
+        $("connectStatus").textContent = "Could not connect: " + (err && err.message ? err.message : String(err));
+      }
+      return null;
+    }
+  }
+
+  function errorCode(err) {
+    if (!err) return null;
+    if (err.code != null) return Number(err.code);
+    if (err.data && err.data.originalError && err.data.originalError.code != null) return Number(err.data.originalError.code);
+    return null;
+  }
+
+  async function ensureChain(provider, chain) {
+    const current = await provider.request({ method: "eth_chainId" });
+    if (String(current).toLowerCase() === chain.hex.toLowerCase()) return;
+    try {
+      await provider.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: chain.hex }],
+      });
+    } catch (err) {
+      if (errorCode(err) === 4902) {
+        await provider.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: chain.hex,
+            chainName: chain.name,
+            nativeCurrency: { name: chain.native, symbol: chain.native, decimals: 18 },
+            rpcUrls: [chain.rpc],
+            blockExplorerUrls: [chain.explorer],
+          }],
+        });
+        return;
+      }
+      throw err;
+    }
+  }
+
+  function showStatus(message, kind) {
+    const el = $("status");
+    el.textContent = message;
+    el.className = kind === "bad" ? "bad" : kind === "ok" ? "ok" : "";
+  }
+
+  async function sendTransfer() {
+    $("txResult").textContent = "";
+    const chain = selectedChain();
+    const token = selectedToken();
+    const to = $("toAddress").value.trim();
+    if (!isAddress(to)) {
+      showStatus("Enter a valid To wallet: 0x followed by 40 hex characters.", "bad");
+      return;
+    }
+    let units;
+    try {
+      units = parseUnits($("amount").value, token.decimals);
+    } catch (err) {
+      showStatus(err.message, "bad");
+      return;
+    }
+
+    if (!state.connected) {
+      const connected = await connectWallet();
+      if (!connected) {
+        showStatus("Connect MetaMask before sending. Only the connected wallet can sign.", "bad");
+        return;
+      }
+    }
+
+    const provider = state.provider || pickProvider();
+    if (!provider || !state.connected) {
+      showStatus("MetaMask is not connected. Only a connected wallet can sign a transfer.", "bad");
+      return;
+    }
+
+    const ref = $("fromRef").value.trim();
+    if (ref && isAddress(ref) && !sameAddress(ref, state.connected)) {
+      updateMismatch();
+    }
+
+    try {
+      showStatus("Checking the network in MetaMask…", "");
+      await ensureChain(provider, chain);
+
+      const tx = { from: state.connected };
+      if (token.kind === "NATIVE") {
+        tx.to = to;
+        tx.value = toHex(units);
+      } else {
+        tx.to = token.address;
+        tx.value = "0x0";
+        tx.data = encodeTransfer(to, units);
+      }
+
+      showStatus("Confirm the transaction in MetaMask. It sends from " + state.connected + " only.", "");
+      const hash = await provider.request({ method: "eth_sendTransaction", params: [tx] });
+      showStatus("Transaction submitted from the connected wallet.", "ok");
+      const link = chain.explorer + "/tx/" + hash;
+      const result = $("txResult");
+      result.textContent = "";
+      const p = document.createElement("p");
+      p.className = "mono";
+      p.textContent = "Tx hash: " + hash;
+      const a = document.createElement("a");
+      a.href = link;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "View on " + chain.explorer.replace("https://", "");
+      result.appendChild(p);
+      result.appendChild(a);
+    } catch (err) {
+      if (errorCode(err) === 4001) {
+        showStatus("Transaction was rejected in MetaMask. Nothing was sent.", "bad");
+      } else {
+        showStatus("Transfer was not sent: " + (err && err.message ? err.message : String(err)), "bad");
+      }
+    }
+  }
+
+  async function copyValue(inputId, buttonId) {
+    const value = $(inputId).value.trim();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        $(inputId).select();
+        document.execCommand("copy");
+      }
+      $(buttonId).textContent = "Copied";
+      setTimeout(() => { $(buttonId).textContent = "Copy"; }, 1200);
+    } catch (_) {
+      $(buttonId).textContent = "Copy failed";
+      setTimeout(() => { $(buttonId).textContent = "Copy"; }, 1200);
+    }
+  }
+
+  function addressForBalance() {
+    const which = $("balanceTarget").value;
+    if (which === "connected") return state.connected;
+    if (which === "from") return $("fromRef").value.trim();
+    return $("toAddress").value.trim();
+  }
+
+  async function checkBalance() {
+    const out = $("balanceResult");
+    const key = $("infuraKey").value.trim();
+    if (!key) {
+      out.textContent = "Enter an Infura API key to run a read-only balance check. The key is not saved.";
+      return;
+    }
+    const address = addressForBalance();
+    if (!isAddress(address)) {
+      out.textContent = "Choose an address that is 0x followed by 40 hex characters.";
+      return;
+    }
+    const chain = selectedChain();
+    const token = selectedToken();
+    const url = "https://" + chain.infuraHost + "/v3/" + encodeURIComponent(key);
+    const payload = token.kind === "NATIVE"
+      ? { jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [address, "latest"] }
+      : { jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: token.address, data: encodeBalanceOf(address) }, "latest"] };
+    out.textContent = "Checking balance…";
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) {
+        const msg = json && json.error && json.error.message ? json.error.message : ("HTTP " + res.status);
+        out.textContent = "Balance check failed: " + msg;
+        return;
+      }
+      const units = BigInt(json.result || "0x0");
+      out.textContent = address + " holds " + formatUnits(units, token.decimals) + " " + token.symbol + " on " + chain.name + " (read-only).";
+    } catch (err) {
+      out.textContent = "Balance check failed: " + (err && err.message ? err.message : String(err));
+    }
+  }
+
+  function showTab(which) {
+    const swap = which === "swap";
+    $("tabSwap").setAttribute("aria-selected", swap ? "true" : "false");
+    $("tabTransfer").setAttribute("aria-selected", swap ? "false" : "true");
+    $("panelSwap").classList.toggle("hidden", !swap);
+    $("panelTransfer").classList.toggle("hidden", swap);
+  }
+
+  function init() {
+    window.addEventListener("eip6963:announceProvider", (event) => {
+      const detail = event && event.detail;
+      if (!detail || !detail.provider) return;
+      if (!state.announced.some((p) => p.provider === detail.provider)) state.announced.push(detail);
+    });
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+    ["fromRef", "toAddress", "amount", "chainSelect", "tokenSelect"].forEach((id) => {
+      $(id).addEventListener("input", refresh);
+      $(id).addEventListener("change", refresh);
+    });
+    $("connectBtn").addEventListener("click", () => { connectWallet(); });
+    $("copyFrom").addEventListener("click", () => copyValue("fromRef", "copyFrom"));
+    $("copyTo").addEventListener("click", () => copyValue("toAddress", "copyTo"));
+    $("sendBtn").addEventListener("click", () => { sendTransfer(); });
+    $("balanceBtn").addEventListener("click", () => { checkBalance(); });
+    $("tabSwap").addEventListener("click", () => showTab("swap"));
+    $("tabTransfer").addEventListener("click", () => showTab("transfer"));
+    refresh();
+  }
+
+  window.WalletSwap = {
+    CHAINS,
+    parseUnits,
+    formatUnits,
+    encodeTransfer,
+    encodeBalanceOf,
+    buildSwapUrl,
+    toHex,
+    isAddress,
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+  </script>
+</body>
+</html>
