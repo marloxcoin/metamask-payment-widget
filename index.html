@@ -881,12 +881,73 @@
     .log-head { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; }
     .log-head h2 { margin: 0; font-size: 1.1rem; }
     .log-head button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; cursor: pointer; }
+    /* Bitcoin / Mempool.space & Luxor Pool tracker */
+    #mempool-luxor { margin-top: 32px; }
+    .btc-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px 18px; }
+    .btc-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .btc-status { margin: 0; color: #57534e; font-size: 0.9rem; }
+    .btc-status[data-state="error"] { color: #b91c1c; }
+    .btc-status[data-state="partial"] { color: #b45309; }
+    .btc-status[data-state="ok"] { color: #166534; }
+    .btc-btn { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; cursor: pointer; }
+    .btc-btn:disabled { opacity: 0.6; cursor: default; }
+    .btc-btn-primary { background: #1c1917; border-color: #1c1917; color: #fafaf9; }
+    .btc-sub { margin: 18px 0 8px; font-size: 0.95rem; }
+    .btc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .btc-stat { background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 10px; padding: 10px 12px; }
+    .btc-stat span { display: block; color: #57534e; font-size: 0.78rem; }
+    .btc-stat strong { display: block; margin-top: 4px; font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+    .btc-table-wrap { overflow-x: auto; }
+    .btc-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .btc-table th, .btc-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e7e5e4; vertical-align: top; }
+    .btc-table th { color: #57534e; font-weight: 600; font-size: 0.8rem; }
+    .btc-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .btc-table a { color: #1c1917; word-break: break-all; }
+    .btc-err { color: #b91c1c; }
+    .btc-api { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e7e5e4; }
+    .btc-api label { display: block; font-weight: 650; margin-bottom: 6px; font-size: 0.92rem; }
+    .btc-api-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btc-api input { flex: 1 1 280px; min-width: 0; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; padding: 8px 10px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; }
+    #mempool-luxor .btc-hint { margin: 8px 0 0; font-size: 0.85rem; }
+
+    /* Send / Swap / Transfer / Receive flows */
+    .flow-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; padding: 6px; background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; }
+    .flow-tab { flex: 1 1 120px; font: inherit; font-weight: 650; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #44403c; cursor: pointer; }
+    .flow-tab:hover { background: #fafaf9; }
+    .flow-tab[aria-selected="true"] { background: #1c1917; color: #fafaf9; }
+    .flow-tab:focus-visible { outline: 2px solid #f7931a; outline-offset: 2px; }
+    .flow-panel[hidden] { display: none !important; }
+    .flow-panel > section:first-child { margin-top: 0 !important; }
+    .flow-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px 18px; }
+    .flow-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .flow-fields label, .recv-label { display: block; font-weight: 650; font-size: 0.92rem; margin-bottom: 6px; }
+    .flow-fields select, .flow-fields input { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; }
+    .flow-fields input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
+    .flow-hint { margin: 6px 0 0; font-size: 0.85rem; color: #57534e; }
+    .flow-hint.bad { color: #b91c1c; }
+    .quick-fill { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; align-items: center; }
+    .quick-fill span { font-size: 0.85rem; color: #57534e; }
+    .mini-btn { font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 6px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; cursor: pointer; }
+    .recv-list { display: grid; gap: 10px; }
+    .recv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 10px; }
+    .recv-row .recv-kind { font-weight: 650; min-width: 64px; }
+    .recv-row code { word-break: break-all; }
+    .recv-row a { color: #1c1917; }
   </style>
 </head>
 <body>
   <main>
     <h1>MetaMask payment widget</h1>
-    <p class="lead">Embeddable <code>&lt;metamask-pay-widget&gt;</code> examples: inline USDC, MetaMask USD (mUSD), modal ETH, and a Snap-confirmed payment. Payments are signed and sent by the visitor's MetaMask wallet.</p>
+    <p class="lead">Send, swap, transfer, and receive in one place. <strong>Send</strong> covers the embeddable <code>&lt;metamask-pay-widget&gt;</code> examples (inline USDC, MetaMask USD (mUSD), modal ETH, and a Snap-confirmed payment), <strong>Swap</strong> opens the thirdweb swap &amp; bridge widget, <strong>Transfer</strong> moves ETH, USDC, or mUSD wallet to wallet, and <strong>Receive</strong> lists your public receiving addresses with the live Bitcoin / Mempool.space &amp; Luxor Pool tracker. Payments are signed and sent by the visitor's MetaMask wallet.</p>
+
+    <div class="flow-tabs" role="tablist" aria-label="Wallet flows">
+      <button type="button" class="flow-tab" role="tab" id="tab-send" aria-controls="panel-send" aria-selected="true" tabindex="0">Send</button>
+      <button type="button" class="flow-tab" role="tab" id="tab-swap" aria-controls="panel-swap" aria-selected="false" tabindex="-1">Swap</button>
+      <button type="button" class="flow-tab" role="tab" id="tab-transfer" aria-controls="panel-transfer" aria-selected="false" tabindex="-1">Transfer</button>
+      <button type="button" class="flow-tab" role="tab" id="tab-receive" aria-controls="panel-receive" aria-selected="false" tabindex="-1">Receive</button>
+    </div>
+
+    <div class="flow-panel" role="tabpanel" id="panel-send" aria-labelledby="tab-send">
 
     <div class="note">
       <strong>Saved wallet addresses (tap Copy to add to MetaMask Contacts):</strong>
@@ -965,6 +1026,9 @@
     </div>
 
 
+    </div>
+
+    <div class="flow-panel" role="tabpanel" id="panel-swap" aria-labelledby="tab-swap" hidden>
     <section id="thirdweb-swap" style="margin-top: 32px;">
       <h2>Swap &amp; Bridge (thirdweb)</h2>
       <p>Swap or bridge tokens directly before paying.</p>
@@ -979,6 +1043,110 @@
         ></iframe>
       </div>
     </section>
+
+    </div>
+
+    <div class="flow-panel" role="tabpanel" id="panel-transfer" aria-labelledby="tab-transfer" hidden>
+    <section id="quick-transfer">
+      <h2>Transfer</h2>
+      <p>Quick wallet-to-wallet token transfer on Ethereum Mainnet. Pick a token, enter the destination wallet, set the amount, and confirm in MetaMask.</p>
+      <div class="flow-card">
+        <div class="flow-fields">
+          <div>
+            <label for="transfer-token">Token</label>
+            <select id="transfer-token">
+              <option value="USDC" selected>USDC</option>
+              <option value="ETH">ETH</option>
+              <option value="MUSD">mUSD (MetaMask USD)</option>
+            </select>
+            <p class="flow-hint" id="transfer-token-info">USDC &middot; <code>0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48</code> &middot; 6 decimals</p>
+          </div>
+          <div>
+            <label for="transfer-recipient">Destination wallet</label>
+            <input id="transfer-recipient" type="text" spellcheck="false" autocomplete="off" placeholder="0x&hellip;" value="0xbfe9af3ca746ca173266c2838cb3c62211af33a2">
+            <p class="flow-hint" id="transfer-recipient-status">Enter a 0x address with 40 hex characters.</p>
+          </div>
+        </div>
+        <div class="quick-fill">
+          <span>Use a saved receiving address:</span>
+          <button type="button" class="mini-btn" data-fill-recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2">0xbfe9&hellip;33a2</button>
+          <button type="button" class="mini-btn" data-fill-recipient="0xc62d6e624beef04A2382DD9d07bEf15f2e190E92">0xc62d&hellip;0E92</button>
+        </div>
+        <metamask-pay-widget
+          id="widget-transfer"
+          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          token="USDC"
+          chain-id="0x1"
+          label="Transfer">
+        </metamask-pay-widget>
+      </div>
+    </section>
+    </div>
+
+    <div class="flow-panel" role="tabpanel" id="panel-receive" aria-labelledby="tab-receive" hidden>
+    <section id="receive">
+      <h2>Receive</h2>
+      <p>Public receiving addresses. Use Copy to share an address or add it to your wallet contacts. Never share a private key or seed phrase.</p>
+      <div class="flow-card">
+        <div class="recv-list">
+          <div class="recv-row"><span class="recv-kind">EVM</span><code>0xc62d6e624beef04A2382DD9d07bEf15f2e190E92</code><button type="button" class="mini-btn" data-copy="0xc62d6e624beef04A2382DD9d07bEf15f2e190E92">Copy</button><a class="mini-btn" href="https://etherscan.io/address/0xc62d6e624beef04A2382DD9d07bEf15f2e190E92" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Etherscan</a></div>
+          <div class="recv-row"><span class="recv-kind">EVM</span><code>0xbfe9af3ca746ca173266c2838cb3c62211af33a2</code><button type="button" class="mini-btn" data-copy="0xbfe9af3ca746ca173266c2838cb3c62211af33a2">Copy</button><a class="mini-btn" href="https://etherscan.io/address/0xbfe9af3ca746ca173266c2838cb3c62211af33a2" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Etherscan</a></div>
+          <div class="recv-row"><span class="recv-kind">Bitcoin</span><a href="https://mempool.space/address/1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa" target="_blank" rel="noopener noreferrer"><code>1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa</code></a><button type="button" class="mini-btn" data-copy="1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa">Copy</button></div>
+          <div class="recv-row"><span class="recv-kind">Bitcoin</span><a href="https://mempool.space/address/1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM" target="_blank" rel="noopener noreferrer"><code>1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM</code></a><button type="button" class="mini-btn" data-copy="1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM">Copy</button></div>
+        </div>
+      </div>
+    </section>
+
+<section id="mempool-luxor">
+      <h2>Bitcoin / Mempool.space &amp; Luxor Pool</h2>
+      <p>Live confirmed balances and confirmed transaction counts for the watched Bitcoin addresses and the Luxor Mining Pool addresses, plus live Luxor pool stats from Mempool.space.</p>
+      <div class="btc-card">
+        <div class="btc-toolbar">
+          <p class="btc-status" id="btc-status" data-state="loading" role="status" aria-live="polite">Loading live Bitcoin data&hellip;</p>
+          <button type="button" class="btc-btn btc-btn-primary" id="btc-refresh">Refresh</button>
+        </div>
+
+        <h3 class="btc-sub">Luxor Mining Pool stats</h3>
+        <div class="btc-stats" id="btc-pool-stats">
+          <div class="btc-stat"><span>Estimated hashrate</span><strong data-pool="hashrate">&mdash;</strong></div>
+          <div class="btc-stat"><span>Blocks (24h)</span><strong data-pool="blocks24h">&mdash;</strong></div>
+          <div class="btc-stat"><span>Blocks (1 week)</span><strong data-pool="blocks1w">&mdash;</strong></div>
+          <div class="btc-stat"><span>Avg block health</span><strong data-pool="health">&mdash;</strong></div>
+          <div class="btc-stat"><span>Total reward</span><strong data-pool="reward">&mdash;</strong></div>
+          <div class="btc-stat"><span>Blocks (all time)</span><strong data-pool="blocksAll">&mdash;</strong></div>
+        </div>
+        <p class="btc-hint btc-err" id="btc-pool-error" hidden></p>
+
+        <h3 class="btc-sub">Watched addresses</h3>
+        <div class="btc-table-wrap">
+          <table class="btc-table" id="btc-watched">
+            <thead><tr><th scope="col">Address</th><th scope="col">Confirmed balance</th><th scope="col">Confirmed txs</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <h3 class="btc-sub">Luxor Mining Pool addresses</h3>
+        <div class="btc-table-wrap">
+          <table class="btc-table" id="btc-luxor">
+            <thead><tr><th scope="col">Address</th><th scope="col">Confirmed balance</th><th scope="col">Confirmed txs</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="btc-api">
+          <label for="btc-api-base">Mempool Enterprise / Custom API Base URL</label>
+          <div class="btc-api-row">
+            <input id="btc-api-base" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://mempool.space/api">
+            <button type="button" class="btc-btn btc-btn-primary" id="btc-api-save">Save &amp; refresh</button>
+            <button type="button" class="btc-btn" id="btc-api-reset">Reset</button>
+          </div>
+          <p class="btc-hint">Default: <code>https://mempool.space/api</code>. Requests go to <code>&lt;base&gt;/address/&lt;addr&gt;</code> and <code>&lt;base&gt;/v1/mining/pool/luxor</code>. Saved in this browser only (localStorage). No API keys are used or stored. <a href="https://mempool.space/enterprise" target="_blank" rel="noopener noreferrer">About Mempool Enterprise</a></p>
+          <p class="btc-hint" id="btc-api-current"></p>
+        </div>
+      </div>
+    </section>
+
+    </div>
 
     <div class="log-head">
       <h2>Event log</h2>
@@ -1003,6 +1171,390 @@
       document.getElementById("clear-log").addEventListener("click", function () {
         log.textContent = "";
         first = false;
+      });
+    })();
+  </script>
+<script>
+    /* Bitcoin / Mempool.space & Luxor Pool tracker. Public read-only API calls; no keys or secrets. */
+    (function () {
+      "use strict";
+      var DEFAULT_API_BASE = "https://mempool.space/api";
+      var STORAGE_KEY = "mempoolApiBase";
+      var EXPLORER = "https://mempool.space/address/";
+      var WATCHED = ["1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa", "1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM"];
+      var LUXOR = ["1MkCDCzHpBsYQivp8MxjY5AkTGG1f2baoe", "39bitUyBcUu3y3hRTtYprKbTp712t4ZWqK", "32BfKjhByDSxx3BM5vUkQ3NQq9csZR6nt6"];
+      var TIMEOUT_MS = 20000;
+
+      var statusEl = document.getElementById("btc-status");
+      var refreshBtn = document.getElementById("btc-refresh");
+      var poolErrorEl = document.getElementById("btc-pool-error");
+      var inputEl = document.getElementById("btc-api-base");
+      var currentEl = document.getElementById("btc-api-current");
+      if (!statusEl || !refreshBtn || !inputEl) return;
+
+      var requestSeq = 0;
+
+      function normalizeBase(value) {
+        var s = String(value === undefined || value === null ? "" : value).trim().replace(/\/+$/, "");
+        if (!s) return null;
+        var u;
+        try { u = new URL(s); } catch (e) { return null; }
+        if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+        if (u.username || u.password || u.search || u.hash) return null;
+        return s;
+      }
+
+      function readStoredBase() {
+        try {
+          var stored = normalizeBase(window.localStorage.getItem(STORAGE_KEY));
+          return stored || DEFAULT_API_BASE;
+        } catch (e) { return DEFAULT_API_BASE; }
+      }
+
+      function writeStoredBase(base) {
+        try {
+          if (base === DEFAULT_API_BASE) window.localStorage.removeItem(STORAGE_KEY);
+          else window.localStorage.setItem(STORAGE_KEY, base);
+        } catch (e) { /* storage unavailable: keep the value for this page view only */ }
+      }
+
+      var apiBase = readStoredBase();
+
+      function setStatus(state, text) {
+        statusEl.setAttribute("data-state", state);
+        statusEl.textContent = text;
+      }
+
+      function groupThousands(digits) {
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+
+      function formatBtc(sats) {
+        var v;
+        try { v = BigInt(sats); } catch (e) { return "\u2014"; }
+        var neg = v < 0n;
+        if (neg) v = -v;
+        var whole = (v / 100000000n).toString();
+        var frac = (v % 100000000n).toString().padStart(8, "0");
+        return (neg ? "-" : "") + groupThousands(whole) + "." + frac + " BTC";
+      }
+
+      function formatCount(n) {
+        var v = Number(n);
+        if (!isFinite(v)) return "\u2014";
+        return v.toLocaleString("en-US");
+      }
+
+      function formatHashrate(hs) {
+        var v = Number(hs);
+        if (!isFinite(v) || v <= 0) return "\u2014";
+        return (v / 1e18).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EH/s";
+      }
+
+      function formatShare(x) {
+        var v = Number(x);
+        if (!isFinite(v)) return "";
+        return (v * 100).toFixed(1) + "% share";
+      }
+
+      function fetchJson(url) {
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, TIMEOUT_MS) : null;
+        return fetch(url, { cache: "no-store", signal: controller ? controller.signal : undefined })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .catch(function (err) {
+            if (err && err.name === "AbortError") throw new Error("timed out");
+            throw err;
+          })
+          .then(function (data) { if (timer) clearTimeout(timer); return data; },
+                function (err) { if (timer) clearTimeout(timer); throw err; });
+      }
+
+      function errorText(err) {
+        var msg = err && err.message ? err.message : String(err);
+        if (/failed to fetch|networkerror|load failed/i.test(msg)) msg = "network or CORS error";
+        return msg;
+      }
+
+      function makeAddressRow(addr) {
+        var tr = document.createElement("tr");
+        tr.setAttribute("data-address", addr);
+        var tdAddr = document.createElement("td");
+        var a = document.createElement("a");
+        a.href = EXPLORER + encodeURIComponent(addr);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        var code = document.createElement("code");
+        code.textContent = addr;
+        a.appendChild(code);
+        tdAddr.appendChild(a);
+        var tdBal = document.createElement("td");
+        tdBal.className = "num";
+        tdBal.setAttribute("data-field", "balance");
+        tdBal.textContent = "\u2014";
+        var tdTx = document.createElement("td");
+        tdTx.className = "num";
+        tdTx.setAttribute("data-field", "txcount");
+        tdTx.textContent = "\u2014";
+        tr.appendChild(tdAddr); tr.appendChild(tdBal); tr.appendChild(tdTx);
+        return tr;
+      }
+
+      function fillTable(tableId, addresses) {
+        var tbody = document.querySelector("#" + tableId + " tbody");
+        tbody.textContent = "";
+        addresses.forEach(function (addr) { tbody.appendChild(makeAddressRow(addr)); });
+      }
+
+      function rowFor(addr) {
+        return document.querySelector('#mempool-luxor tr[data-address="' + addr + '"]');
+      }
+
+      function renderAddress(addr, data) {
+        var row = rowFor(addr);
+        if (!row) return;
+        var cs = data && data.chain_stats;
+        var bal = row.querySelector('[data-field="balance"]');
+        var tx = row.querySelector('[data-field="txcount"]');
+        if (!cs || cs.funded_txo_sum === undefined || cs.spent_txo_sum === undefined) throw new Error("unexpected response");
+        var confirmed;
+        try { confirmed = BigInt(cs.funded_txo_sum) - BigInt(cs.spent_txo_sum); } catch (e) { throw new Error("unexpected response"); }
+        bal.className = "num";
+        bal.textContent = formatBtc(confirmed);
+        tx.className = "num";
+        tx.textContent = formatCount(cs.tx_count);
+      }
+
+      function renderAddressError(addr, err) {
+        var row = rowFor(addr);
+        if (!row) return;
+        var bal = row.querySelector('[data-field="balance"]');
+        var tx = row.querySelector('[data-field="txcount"]');
+        bal.className = "num btc-err";
+        bal.textContent = "Unavailable (" + errorText(err) + ")";
+        tx.className = "num";
+        tx.textContent = "\u2014";
+      }
+
+      function setPool(name, text) {
+        var el = document.querySelector('#btc-pool-stats [data-pool="' + name + '"]');
+        if (el) el.textContent = text;
+      }
+
+      function renderPool(data) {
+        if (!data || !data.blockCount) throw new Error("unexpected response");
+        var bc = data.blockCount || {};
+        var bs = data.blockShare || {};
+        setPool("hashrate", formatHashrate(data.estimatedHashrate));
+        setPool("blocks24h", formatCount(bc["24h"]) + (bs["24h"] !== undefined ? " (" + formatShare(bs["24h"]) + ")" : ""));
+        setPool("blocks1w", formatCount(bc["1w"]) + (bs["1w"] !== undefined ? " (" + formatShare(bs["1w"]) + ")" : ""));
+        var health = Number(data.avgBlockHealth);
+        setPool("health", isFinite(health) ? health.toFixed(2) + "%" : "\u2014");
+        setPool("reward", data.totalReward !== undefined && data.totalReward !== null ? formatBtc(data.totalReward) : "\u2014");
+        setPool("blocksAll", formatCount(bc.all) + (bs.all !== undefined ? " (" + formatShare(bs.all) + ")" : ""));
+      }
+
+      function clearPool() {
+        ["hashrate", "blocks24h", "blocks1w", "health", "reward", "blocksAll"].forEach(function (k) { setPool(k, "\u2014"); });
+      }
+
+      function updateCurrentLabel() {
+        currentEl.textContent = "Currently using: " + apiBase + (apiBase === DEFAULT_API_BASE ? " (default)" : " (custom)");
+        inputEl.value = apiBase;
+      }
+
+      function load() {
+        var seq = ++requestSeq;
+        var base = apiBase;
+        refreshBtn.disabled = true;
+        setStatus("loading", "Loading live Bitcoin data from " + base + "\u2026");
+        poolErrorEl.hidden = true;
+
+        var addresses = WATCHED.concat(LUXOR);
+        var jobs = addresses.map(function (addr) {
+          return fetchJson(base + "/address/" + encodeURIComponent(addr)).then(
+            function (data) { return { addr: addr, ok: true, data: data }; },
+            function (err) { return { addr: addr, ok: false, err: err }; }
+          );
+        });
+        var poolJob = fetchJson(base + "/v1/mining/pool/luxor").then(
+          function (data) { return { ok: true, data: data }; },
+          function (err) { return { ok: false, err: err }; }
+        );
+
+        return Promise.all([Promise.all(jobs), poolJob]).then(function (results) {
+          if (seq !== requestSeq) return;
+          var failures = 0;
+          var total = addresses.length + 1;
+          results[0].forEach(function (r) {
+            try {
+              if (!r.ok) throw r.err;
+              renderAddress(r.addr, r.data);
+            } catch (err) {
+              failures++;
+              renderAddressError(r.addr, err);
+            }
+          });
+          try {
+            if (!results[1].ok) throw results[1].err;
+            renderPool(results[1].data);
+          } catch (err) {
+            failures++;
+            clearPool();
+            poolErrorEl.hidden = false;
+            poolErrorEl.textContent = "Luxor pool stats unavailable (" + errorText(err) + ").";
+          }
+          var when = new Date().toLocaleTimeString();
+          if (failures === 0) setStatus("ok", "Updated " + when + " from " + base);
+          else if (failures === total) setStatus("error", "Could not load Bitcoin data from " + base + " (" + failures + " of " + total + " requests failed). Check the API base URL or your connection, then Refresh.");
+          else setStatus("partial", "Updated " + when + " from " + base + " with " + failures + " of " + total + " requests failed.");
+          refreshBtn.disabled = false;
+        });
+      }
+
+      fillTable("btc-watched", WATCHED);
+      fillTable("btc-luxor", LUXOR);
+      updateCurrentLabel();
+
+      refreshBtn.addEventListener("click", function () { load(); });
+
+      function applyInput() {
+        var raw = inputEl.value.trim();
+        var next = raw ? normalizeBase(raw) : DEFAULT_API_BASE;
+        if (!next) {
+          setStatus("error", "Enter a valid http(s) API base URL, for example https://mempool.space/api.");
+          return;
+        }
+        apiBase = next;
+        writeStoredBase(apiBase);
+        updateCurrentLabel();
+        load();
+      }
+
+      document.getElementById("btc-api-save").addEventListener("click", applyInput);
+      inputEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); applyInput(); } });
+      document.getElementById("btc-api-reset").addEventListener("click", function () {
+        apiBase = DEFAULT_API_BASE;
+        writeStoredBase(apiBase);
+        updateCurrentLabel();
+        load();
+      });
+
+      load();
+    })();
+  </script>
+  <script>
+    /* Send / Swap / Transfer / Receive tabs, Transfer token + recipient controls, Receive copy buttons. */
+    (function () {
+      "use strict";
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.flow-tab[role="tab"]'));
+      if (!tabs.length) return;
+
+      function selectTab(tab, focus) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+          var panel = document.getElementById(t.getAttribute("aria-controls"));
+          if (panel) panel.hidden = !on;
+        });
+        if (focus) tab.focus();
+        try { history.replaceState(null, "", "#" + tab.id.replace(/^tab-/, "")); } catch (e) {}
+      }
+
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener("click", function () { selectTab(tab, false); });
+        tab.addEventListener("keydown", function (e) {
+          var next = null;
+          if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+          else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+          else if (e.key === "Home") next = tabs[0];
+          else if (e.key === "End") next = tabs[tabs.length - 1];
+          if (next) { e.preventDefault(); selectTab(next, true); }
+        });
+      });
+
+      var fromHash = (location.hash || "").replace(/^#/, "").toLowerCase();
+      var initial = document.getElementById("tab-" + fromHash);
+      if (initial && tabs.indexOf(initial) !== -1) selectTab(initial, false);
+
+      /* Transfer */
+      var tokenSel = document.getElementById("transfer-token");
+      var recipientInput = document.getElementById("transfer-recipient");
+      var recipientStatus = document.getElementById("transfer-recipient-status");
+      var tokenInfo = document.getElementById("transfer-token-info");
+      var transferWidget = document.getElementById("widget-transfer");
+      var TOKEN_INFO = {
+        USDC: "USDC \u00b7 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 \u00b7 6 decimals",
+        ETH: "ETH \u00b7 native Ether \u00b7 18 decimals",
+        MUSD: "mUSD (MetaMask USD) \u00b7 0xacA92E438df0B2401fF60dA7E4337B687a2435DA \u00b7 6 decimals"
+      };
+
+      if (tokenSel && transferWidget) {
+        tokenSel.addEventListener("change", function () {
+          var t = tokenSel.value;
+          if (!TOKEN_INFO[t]) t = "USDC";
+          transferWidget.setAttribute("token", t);
+          tokenInfo.textContent = TOKEN_INFO[t];
+        });
+      }
+
+      function syncRecipient() {
+        if (!recipientInput || !transferWidget) return;
+        var v = recipientInput.value.trim();
+        if (/^0x[0-9a-fA-F]{40}$/.test(v)) {
+          transferWidget.setAttribute("recipient", v);
+          recipientStatus.textContent = "Destination set.";
+          recipientStatus.classList.remove("bad");
+        } else {
+          transferWidget.setAttribute("recipient", "");
+          recipientStatus.textContent = v ? "Not a valid EVM address (expected 0x followed by 40 hex characters)." : "Enter a 0x address with 40 hex characters.";
+          recipientStatus.classList.add("bad");
+        }
+      }
+
+      if (recipientInput) {
+        recipientInput.addEventListener("input", syncRecipient);
+        syncRecipient();
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("[data-fill-recipient]"), function (btn) {
+        btn.addEventListener("click", function () {
+          recipientInput.value = btn.getAttribute("data-fill-recipient");
+          syncRecipient();
+        });
+      });
+
+      /* Receive copy buttons */
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var text = btn.getAttribute("data-copy");
+          var done = function (ok) {
+            btn.textContent = ok ? "Copied" : "Copy failed";
+            setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+          } else {
+            done(fallbackCopy(text));
+          }
+        });
       });
     })();
   </script>
