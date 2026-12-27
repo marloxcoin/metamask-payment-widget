@@ -12,7 +12,12 @@ jobs:
   dependency-review:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Review dependency changes
         uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
+          # Optional: comment a summary on the PR (requires pull-requests: write)
+          # comment-summary-in-pr: always
