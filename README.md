@@ -106,6 +106,8 @@ The Receive tab shows live data from the public Mempool REST API:
 - Luxor pool stats from `<apiBase>/v1/mining/pool/luxor`: estimated hashrate (EH/s), 24h and 1-week block counts and share, average block health, total reward (BTC), and all-time blocks.
 - Each address links to `https://mempool.space/address/<addr>`. A Refresh button reloads the data, and loading, partial-failure, and error states are shown inline.
 - **Mempool Enterprise / Custom API Base URL**: defaults to `https://mempool.space/api`. Save & refresh stores a custom base in `localStorage` (`mempoolApiBase`); Reset returns to the default. Only `http(s)` URLs are accepted. No API keys are used or stored.
+- **Live WebSocket feed**: the tracker connects to the free public `wss://mempool.space/api/v1/ws` (derived from the configured API base) and streams the latest block height, mempool transaction count and backlog vsize, projected mempool blocks, recommended fees, and the difficulty adjustment. A status pill shows `WebSocket Live`, `Reconnecting…`, or `REST Fallback`. If the socket drops, it reconnects with exponential backoff (1s up to 30s) and the same network stats are loaded over REST (`/blocks/tip/height`, `/mempool`, `/v1/fees/recommended`, `/v1/fees/mempool-blocks`, `/v1/difficulty-adjustment`) on page load, Refresh, and after a disconnect.
+- **Live address watch (WebSocket)**: pick one tracked Bitcoin address to follow live (`track-address`). When it gets a new mempool or confirmed transaction, its row refreshes immediately. The choice is saved in `localStorage` (`mempoolWsWatchAddress`). Luxor pool stats and the other address balances stay on REST.
 
 ## Companion Snap
 

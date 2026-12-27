@@ -84,6 +84,20 @@
     .btc-api-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .btc-api input { flex: 1 1 280px; min-width: 0; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; padding: 8px 10px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; }
     #mempool-luxor .btc-hint { margin: 8px 0 0; font-size: 0.85rem; }
+    /* Live Mempool.space WebSocket status */
+    .btc-ws-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 4px; }
+    .ws-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; border: 1px solid #d6d3d1; background: #fafaf9; font-size: 0.85rem; font-weight: 600; color: #57534e; }
+    .ws-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #a8a29e; }
+    .ws-pill[data-state="live"] { color: #166534; border-color: #166534; }
+    .ws-pill[data-state="live"]::before { background: #166534; box-shadow: 0 0 0 3px rgba(22,101,52,.15); }
+    .ws-pill[data-state="reconnecting"] { color: #b45309; border-color: #b45309; }
+    .ws-pill[data-state="reconnecting"]::before { background: #b45309; }
+    .ws-pill[data-state="fallback"] { color: #57534e; }
+    .btc-ws-detail { color: #57534e; font-size: 0.85rem; }
+    .btc-watch-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btc-watch-row label { font-size: 0.9rem; font-weight: 650; }
+    .btc-watch-row select { font: inherit; font-size: 0.88rem; max-width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; }
+    #btc-stats [data-stat="difficulty"] { font-size: 0.92rem; }
 
     /* Send / Swap / Transfer / Receive flows */
     .flow-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; padding: 6px; background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; }
@@ -281,6 +295,33 @@
           <button type="button" class="btc-btn btc-btn-primary" id="btc-refresh">Refresh</button>
         </div>
 
+        <div class="btc-ws-row">
+          <span class="ws-pill" id="btc-ws-status" data-state="reconnecting" role="status" aria-live="polite">Connecting&hellip;</span>
+          <span class="btc-ws-detail" id="btc-ws-detail">Live feed: <code>wss://mempool.space/api/v1/ws</code></span>
+        </div>
+
+        <h3 class="btc-sub">Network (live over WebSocket)</h3>
+        <div class="btc-stats" id="btc-stats">
+          <div class="btc-stat"><span>Latest block height</span><strong data-stat="height">&mdash;</strong></div>
+          <div class="btc-stat"><span>Fastest fee</span><strong data-stat="fastest">&mdash;</strong></div>
+          <div class="btc-stat"><span>Half hour fee</span><strong data-stat="halfHour">&mdash;</strong></div>
+          <div class="btc-stat"><span>Hour fee</span><strong data-stat="hour">&mdash;</strong></div>
+          <div class="btc-stat"><span>Mempool backlog</span><strong data-stat="mempool">&mdash;</strong></div>
+          <div class="btc-stat"><span>Difficulty adjustment</span><strong data-stat="difficulty">&mdash;</strong></div>
+        </div>
+
+        <h3 class="btc-sub">Projected mempool blocks</h3>
+        <div class="btc-stats" id="btc-mempool-blocks"><div class="btc-stat"><span>Mempool blocks</span><strong>&mdash;</strong></div></div>
+        <p class="btc-hint">Next blocks the mempool would fill, pushed live over the WebSocket (falls back to REST <code>/v1/fees/mempool-blocks</code>).</p>
+
+        <h3 class="btc-sub">Live address watch (WebSocket)</h3>
+        <div class="btc-watch-row">
+          <label for="btc-ws-address">Watch one address live:</label>
+          <select id="btc-ws-address"><option value="">None</option></select>
+        </div>
+        <p class="btc-hint">The free public WebSocket can track one Bitcoin address at a time. When that address gets a new mempool or confirmed transaction, its row in the tables below refreshes immediately. All other tracked addresses keep updating through REST.</p>
+        <p class="btc-status" id="btc-ws-address-status" role="status" aria-live="polite"></p>
+
         <h3 class="btc-sub">Luxor Mining Pool stats</h3>
         <div class="btc-stats" id="btc-pool-stats">
           <div class="btc-stat"><span>Estimated hashrate</span><strong data-pool="hashrate">&mdash;</strong></div>
@@ -359,6 +400,7 @@
       var WATCHED = ["1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa", "1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM"];
       var LUXOR = ["1MkCDCzHpBsYQivp8MxjY5AkTGG1f2baoe", "39bitUyBcUu3y3hRTtYprKbTp712t4ZWqK", "32BfKjhByDSxx3BM5vUkQ3NQq9csZR6nt6"];
       var TIMEOUT_MS = 20000;
+      var WS_WATCH_KEY = "mempoolWsWatchAddress";
 
       var statusEl = document.getElementById("btc-status");
       var refreshBtn = document.getElementById("btc-refresh");
@@ -439,6 +481,22 @@
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
+          })
+          .catch(function (err) {
+            if (err && err.name === "AbortError") throw new Error("timed out");
+            throw err;
+          })
+          .then(function (data) { if (timer) clearTimeout(timer); return data; },
+                function (err) { if (timer) clearTimeout(timer); throw err; });
+      }
+
+      function fetchText(url) {
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, TIMEOUT_MS) : null;
+        return fetch(url, { cache: "no-store", signal: controller ? controller.signal : undefined })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.text();
           })
           .catch(function (err) {
             if (err && err.name === "AbortError") throw new Error("timed out");
@@ -555,15 +613,50 @@
             function (err) { return { addr: addr, ok: false, err: err }; }
           );
         });
+        var netJobs = [];
+        function netJob(name, p, ok, fail) {
+          netJobs.push(p.then(function (d) { return { name: name, ok: true, d: d, apply: ok }; }, function (e) { return { name: name, ok: false, e: e, fail: fail }; }));
+        }
+        function wsCovers(key) { return wsLive && wsHas[key]; }
+        netJob("height", fetchText(base + "/blocks/tip/height"), function (t) {
+          var n = parseInt(String(t).trim(), 10);
+          if (!isFinite(n)) throw new Error("unexpected response");
+          if (!wsCovers("height")) setNetStat("height", groupThousands(String(n)));
+        }, function () { if (!wsCovers("height")) setNetStat("height", "Unavailable", true); });
+        netJob("fees", fetchJson(base + "/v1/fees/recommended"), function (f) {
+          if (!wsCovers("fees")) applyFees(f);
+        }, function () { if (!wsCovers("fees")) ["fastest", "halfHour", "hour"].forEach(function (k) { setNetStat(k, "Unavailable", true); }); });
+        netJob("mempool", fetchJson(base + "/mempool"), function (m) {
+          if (!wsCovers("mempool")) {
+            var vb = Number(m.vsize);
+            setNetStat("mempool", formatCount(m.count) + " txs \u00b7 " + (isFinite(vb) ? (vb / 1e6).toFixed(2) + " MvB" : "\u2014"));
+          }
+        }, function () { if (!wsCovers("mempool")) setNetStat("mempool", "Unavailable", true); });
+        netJob("mempoolBlocks", fetchJson(base + "/v1/fees/mempool-blocks"), function (mb) {
+          if (!wsCovers("mempoolBlocks")) renderMempoolBlocks(mb);
+        }, function () { if (!wsCovers("mempoolBlocks")) renderMempoolBlocks(null); });
+        netJob("difficulty", fetchJson(base + "/v1/difficulty-adjustment"), function (d) {
+          if (!wsCovers("difficulty")) applyDifficulty(d);
+        }, function () { if (!wsCovers("difficulty")) setNetStat("difficulty", "Unavailable", true); });
+
         var poolJob = fetchJson(base + "/v1/mining/pool/luxor").then(
           function (data) { return { ok: true, data: data }; },
           function (err) { return { ok: false, err: err }; }
         );
 
-        return Promise.all([Promise.all(jobs), poolJob]).then(function (results) {
+        return Promise.all([Promise.all(jobs), poolJob, Promise.all(netJobs)]).then(function (results) {
           if (seq !== requestSeq) return;
           var failures = 0;
-          var total = addresses.length + 1;
+          var total = addresses.length + 1 + results[2].length;
+          results[2].forEach(function (r) {
+            try {
+              if (!r.ok) throw r.e;
+              r.apply(r.d);
+            } catch (err) {
+              failures++;
+              if (r.fail) r.fail(err);
+            }
+          });
           results[0].forEach(function (r) {
             try {
               if (!r.ok) throw r.err;
@@ -603,22 +696,315 @@
           setStatus("error", "Enter a valid http(s) API base URL, for example https://mempool.space/api.");
           return;
         }
+        var baseChanged = next !== apiBase;
         apiBase = next;
         writeStoredBase(apiBase);
         updateCurrentLabel();
+        if (baseChanged) reconnectForBase();
         load();
       }
 
       document.getElementById("btc-api-save").addEventListener("click", applyInput);
       inputEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); applyInput(); } });
       document.getElementById("btc-api-reset").addEventListener("click", function () {
+        var baseChanged = apiBase !== DEFAULT_API_BASE;
         apiBase = DEFAULT_API_BASE;
         writeStoredBase(apiBase);
         updateCurrentLabel();
+        if (baseChanged) reconnectForBase();
         load();
       });
 
+      /* Live Mempool.space WebSocket (public, no key). REST loading above stays as fallback.
+         Luxor pool stats and multi-address balances stay on REST. */
+      var wsLive = false;
+      var wsHas = { height: false, fees: false, mempool: false, mempoolBlocks: false, difficulty: false };
+      var ws = null;
+      var wsAttempt = 0;
+      var wsReconnectTimer = null;
+      var wsStaleTimer = null;
+      var wsManualClose = false;
+      var wsLastMessage = 0;
+      var watchAddress = "";
+      var wsStatusEl = document.getElementById("btc-ws-status");
+      var wsDetailEl = document.getElementById("btc-ws-detail");
+      var watchSelect = document.getElementById("btc-ws-address");
+      var watchStatusEl = document.getElementById("btc-ws-address-status");
+      var ALL_TRACKED = WATCHED.map(function (a) { return { addr: a, label: "Watched" }; })
+        .concat(LUXOR.map(function (a) { return { addr: a, label: "Luxor Mining Pool" }; }));
+
+      function setNetStat(name, text, bad) {
+        var el = document.querySelector('#btc-stats [data-stat="' + name + '"]');
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = bad ? "#b91c1c" : "";
+      }
+
+      function applyFees(f) {
+        if (!f || f.fastestFee === undefined) throw new Error("unexpected response");
+        setNetStat("fastest", formatCount(f.fastestFee) + " sat/vB");
+        setNetStat("halfHour", formatCount(f.halfHourFee) + " sat/vB");
+        setNetStat("hour", formatCount(f.hourFee) + " sat/vB");
+      }
+
+      function applyDifficulty(d) {
+        if (!d || d.difficultyChange === undefined) throw new Error("unexpected response");
+        var ch = Number(d.difficultyChange);
+        var prog = Number(d.progressPercent);
+        var txt = (isFinite(ch) ? (ch > 0 ? "+" : "") + ch.toFixed(2) + "%" : "\u2014") + " est. \u00b7 " +
+          (isFinite(prog) ? prog.toFixed(1) + "% through epoch" : "\u2014") + " \u00b7 " + formatCount(d.remainingBlocks) + " blocks left";
+        setNetStat("difficulty", txt);
+      }
+
+      function renderMempoolBlocks(list) {
+        var box = document.getElementById("btc-mempool-blocks");
+        if (!box) return;
+        box.textContent = "";
+        if (!Array.isArray(list) || !list.length) {
+          var empty = document.createElement("div"); empty.className = "btc-stat";
+          var k0 = document.createElement("span"); k0.textContent = "Mempool blocks";
+          var v0 = document.createElement("strong"); v0.textContent = list === null ? "Unavailable" : "Empty";
+          if (list === null) v0.className = "btc-err";
+          empty.appendChild(k0); empty.appendChild(v0); box.appendChild(empty);
+          return;
+        }
+        list.slice(0, 8).forEach(function (b, i) {
+          var card = document.createElement("div"); card.className = "btc-stat";
+          var k = document.createElement("span");
+          k.textContent = i === 0 ? "Next block" : "Mempool block +" + i;
+          if (i === list.length - 1 && i > 0) k.textContent = "Remaining backlog";
+          var v = document.createElement("strong");
+          var vs = Number(b.blockVSize);
+          var med = Number(b.medianFee);
+          v.textContent = formatCount(b.nTx) + " txs \u00b7 " + (isFinite(vs) ? (vs / 1e6).toFixed(2) + " MvB" : "\u2014") + (isFinite(med) ? " \u00b7 median " + med.toFixed(2) + " sat/vB" : "");
+          card.appendChild(k); card.appendChild(v); box.appendChild(card);
+        });
+      }
+
+      function setWatchStatus(state, text) {
+        if (!watchStatusEl) return;
+        watchStatusEl.setAttribute("data-state", state || "");
+        watchStatusEl.textContent = text || "";
+      }
+
+      function wsUrlFromBase(base) {
+        try {
+          var u = new URL(base);
+          u.protocol = u.protocol === "http:" ? "ws:" : "wss:";
+          var path = u.pathname.replace(/\/+$/, "");
+          if (!/\/v1\/ws$/.test(path)) path += "/v1/ws";
+          u.pathname = path;
+          u.search = ""; u.hash = "";
+          return u.toString();
+        } catch (e) {
+          return "wss://mempool.space/api/v1/ws";
+        }
+      }
+
+      function setWsStatus(state, label, detail) {
+        if (!wsStatusEl) return;
+        wsStatusEl.setAttribute("data-state", state);
+        wsStatusEl.textContent = label;
+        if (wsDetailEl && detail) wsDetailEl.textContent = detail;
+      }
+
+      function isTracked(addr) {
+        return ALL_TRACKED.some(function (item) { return item.addr === addr; });
+      }
+
+      function refreshWatchOptions() {
+        if (!watchSelect) return;
+        var current = watchAddress;
+        watchSelect.textContent = "";
+        var none = document.createElement("option");
+        none.value = ""; none.textContent = "None";
+        watchSelect.appendChild(none);
+        ALL_TRACKED.forEach(function (item) {
+          var o = document.createElement("option");
+          o.value = item.addr;
+          o.textContent = item.addr + " (" + item.label + ")";
+          watchSelect.appendChild(o);
+        });
+        if (current && !isTracked(current)) current = "";
+        watchSelect.value = current;
+        watchAddress = current;
+      }
+
+      function sendWatch() {
+        if (!ws || ws.readyState !== 1 || !watchAddress) return;
+        try { ws.send(JSON.stringify({ "track-address": watchAddress })); } catch (e) {}
+      }
+
+      function markLive() {
+        wsLive = true;
+        wsAttempt = 0;
+        setWsStatus("live", "WebSocket Live", "Streaming from " + wsUrlFromBase(apiBase));
+      }
+
+      function applyWsBlock(block) {
+        if (!block || block.height === undefined) return;
+        var n = Number(block.height);
+        if (!isFinite(n)) return;
+        wsHas.height = true;
+        setNetStat("height", groupThousands(String(n)));
+      }
+
+      function handleWsMessage(msg) {
+        if (!msg || typeof msg !== "object") return;
+        wsLastMessage = Date.now();
+        if (!wsLive) markLive();
+
+        if (Array.isArray(msg.blocks) && msg.blocks.length) {
+          var best = msg.blocks[0];
+          msg.blocks.forEach(function (b) { if (b && Number(b.height) > Number(best.height)) best = b; });
+          applyWsBlock(best);
+        }
+        if (msg.block) applyWsBlock(msg.block);
+
+        if (msg.fees && msg.fees.fastestFee !== undefined) {
+          wsHas.fees = true;
+          try { applyFees(msg.fees); } catch (e) {}
+        }
+        if (msg.da && msg.da.difficultyChange !== undefined) {
+          wsHas.difficulty = true;
+          try { applyDifficulty(msg.da); } catch (e) {}
+        }
+        if (Array.isArray(msg["mempool-blocks"])) {
+          wsHas.mempoolBlocks = true;
+          renderMempoolBlocks(msg["mempool-blocks"]);
+        }
+        if (msg.mempoolInfo && msg.mempoolInfo.size !== undefined) {
+          var count = msg.mempoolInfo.size;
+          var vsize = null;
+          if (Array.isArray(msg["mempool-blocks"])) {
+            vsize = msg["mempool-blocks"].reduce(function (sum, b) { return sum + (Number(b.blockVSize) || 0); }, 0);
+          } else if (msg.mempoolInfo.bytes !== undefined) {
+            vsize = Number(msg.mempoolInfo.bytes);
+          }
+          wsHas.mempool = true;
+          setNetStat("mempool", formatCount(count) + " txs \u00b7 " + (vsize !== null && isFinite(vsize) ? (vsize / 1e6).toFixed(2) + " MvB" : "\u2014"));
+        }
+
+        var touched = msg["address-transactions"] || msg["block-transactions"] || msg["address-removed-transactions"];
+        if (watchAddress && touched) {
+          var watched = watchAddress;
+          setWatchStatus("ok", "Live update for " + watched + " at " + new Date().toLocaleTimeString() + ". Refreshing its balance\u2026");
+          fetchJson(apiBase + "/address/" + encodeURIComponent(watched)).then(
+            function (d) { try { renderAddress(watched, d); } catch (e) { renderAddressError(watched, e); } },
+            function (e) { renderAddressError(watched, e); }
+          );
+        }
+      }
+
+      function clearStaleTimer() { if (wsStaleTimer) { clearInterval(wsStaleTimer); wsStaleTimer = null; } }
+
+      function scheduleReconnect() {
+        if (wsReconnectTimer || wsManualClose) return;
+        wsLive = false;
+        var delay = Math.min(30000, 1000 * Math.pow(2, wsAttempt));
+        wsAttempt++;
+        setWsStatus("reconnecting", "Reconnecting\u2026", "WebSocket disconnected. REST refresh continues as fallback. Retrying in " + Math.round(delay / 1000) + "s.");
+        wsReconnectTimer = setTimeout(function () { wsReconnectTimer = null; connectWs(); }, delay);
+      }
+
+      function connectWs() {
+        if (typeof WebSocket !== "function") {
+          wsLive = false;
+          setWsStatus("fallback", "REST Fallback", "This browser has no WebSocket support. Using REST refresh.");
+          return;
+        }
+        if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+        if (ws) {
+          wsManualClose = true;
+          try { ws.close(); } catch (e) {}
+          wsManualClose = false;
+          ws = null;
+        }
+        clearStaleTimer();
+        var url = wsUrlFromBase(apiBase);
+        var sock;
+        try { sock = new WebSocket(url); }
+        catch (e) {
+          setWsStatus("fallback", "REST Fallback", "Could not open the WebSocket. Using REST refresh.");
+          scheduleReconnect();
+          return;
+        }
+        ws = sock;
+        if (!wsLive) setWsStatus("reconnecting", wsAttempt ? "Reconnecting\u2026" : "Connecting\u2026", "Connecting to " + url);
+        sock.onopen = function () {
+          if (ws !== sock) return;
+          try {
+            sock.send(JSON.stringify({ action: "want", data: ["blocks", "stats", "mempool-blocks"] }));
+          } catch (e) {}
+          sendWatch();
+          markLive();
+          wsLastMessage = Date.now();
+          clearStaleTimer();
+          wsStaleTimer = setInterval(function () {
+            if (ws === sock && Date.now() - wsLastMessage > 90000) {
+              try { sock.close(); } catch (e) {}
+            }
+          }, 15000);
+        };
+        sock.onmessage = function (ev) {
+          if (ws !== sock) return;
+          var data = ev.data;
+          if (typeof data !== "string") return;
+          var msg;
+          try { msg = JSON.parse(data); } catch (e) { return; }
+          handleWsMessage(msg);
+        };
+        sock.onerror = function () { /* close handler drives reconnect */ };
+        sock.onclose = function () {
+          if (ws !== sock) return;
+          ws = null;
+          wsLive = false;
+          clearStaleTimer();
+          if (wsManualClose) return;
+          setWsStatus("fallback", "REST Fallback", "WebSocket disconnected. REST refresh continues as fallback.");
+          scheduleReconnect();
+          load();
+        };
+      }
+
+      function reconnectForBase() {
+        wsHas = { height: false, fees: false, mempool: false, mempoolBlocks: false, difficulty: false };
+        wsAttempt = 0;
+        connectWs();
+      }
+
+      refreshWatchOptions();
+      try {
+        var savedWatch = window.localStorage.getItem(WS_WATCH_KEY);
+        if (savedWatch && isTracked(savedWatch)) {
+          watchAddress = savedWatch;
+          refreshWatchOptions();
+        }
+      } catch (e) { /* storage unavailable */ }
+      if (watchSelect) {
+        watchSelect.addEventListener("change", function () {
+          var v = watchSelect.value;
+          watchAddress = v && isTracked(v) ? v : "";
+          try {
+            if (watchAddress) window.localStorage.setItem(WS_WATCH_KEY, watchAddress);
+            else window.localStorage.removeItem(WS_WATCH_KEY);
+          } catch (e) { /* storage unavailable */ }
+          if (watchAddress) {
+            if (ws && ws.readyState === 1) {
+              try { ws.send(JSON.stringify({ "track-addresses": [watchAddress] })); } catch (e) {}
+            }
+            setWatchStatus("ok", "Watching " + watchAddress + " live (one address at a time).");
+          } else {
+            if (ws && ws.readyState === 1) {
+              try { ws.send(JSON.stringify({ "track-addresses": [] })); } catch (e) {}
+            }
+            setWatchStatus("", "Live address watch off.");
+          }
+        });
+      }
+
       load();
+      connectWs();
     })();
   </script>
   <script>
