@@ -40,7 +40,7 @@ No private keys, API keys, or secrets are used or stored by the widget. The rece
 </metamask-pay-widget>
 ```
 
-The demo pages use `recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"` as the Ethereum Mainnet receiving address (Coinbase). The widget script itself does not contain a recipient.
+The demo pages use `recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"` as the Coinbase receiving address on **Base Mainnet** (8453 / `0x2105`). The USDC examples and the Snap-confirmed USDC payment set `chain-id="0x2105"` and `usdc-contract="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"` (Circle's native USDC on Base, 6 decimals, [BaseScan](https://basescan.org/address/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)). The modal ETH payment to that address also sets `chain-id="0x2105"`. The mUSD payment stays on Ethereum Mainnet. The widget script itself does not contain a recipient.
 
 ## Attributes
 
@@ -95,8 +95,8 @@ Events bubble and cross the Shadow DOM (`bubbles: true, composed: true`).
 
 - **Send** — the existing payment widgets: inline USDC (10,000 USDC default), MetaMask USD (mUSD, `0xacA92E438df0B2401fF60dA7E4337B687a2435DA`), modal ETH, and the Snap-confirmed payment.
 - **Swap** — the thirdweb swap & bridge widget.
-- **Transfer** — a quick wallet-to-wallet transfer. Choose ETH, USDC, or mUSD and enter a destination address (validated as `0x` plus 40 hex characters); the transfer is signed in MetaMask.
-- **Receive** — public receiving addresses with one-click Copy buttons (EVM `0xc62d6e624beef04A2382DD9d07bEf15f2e190E92` and `0x796eD02C4476046371A31E89A07B6366FdC1F4CE`, Bitcoin `1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa` and `1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM`), followed by the live Bitcoin tracker.
+- **Transfer** — a quick wallet-to-wallet transfer. Choose ETH, USDC, or mUSD and enter a destination address (validated as `0x` plus 40 hex characters); the transfer is signed in MetaMask. When the destination is the Coinbase receive address `0x796eD02C4476046371A31E89A07B6366FdC1F4CE`, USDC and ETH transfers use Base Mainnet (`0x2105`), and USDC uses the native Base contract `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. mUSD transfers, and USDC transfers to other destinations, stay on Ethereum Mainnet.
+- **Receive** — public receiving addresses with one-click Copy buttons (EVM `0xc62d6e624beef04A2382DD9d07bEf15f2e190E92`, and the Coinbase receive address `0x796eD02C4476046371A31E89A07B6366FdC1F4CE` on Base Mainnet with a BaseScan link and the native Base USDC contract `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, Bitcoin `1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa` and `1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM`), followed by the live Bitcoin tracker.
 
 ## Bitcoin / Mempool.space & Luxor Pool tracker
 
