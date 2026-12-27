@@ -118,7 +118,7 @@ npm run build    # mm-snap build; writes dist/bundle.js and updates the manifest
 npm run serve    # mm-snap serve; serves the Snap at http://localhost:8080
 ```
 
-Then set `snap-id="local:http://localhost:8080"` on the widget. Local Snaps must be loaded from a page served over http://localhost (not a `file://` page), using a MetaMask version that supports Snaps. For production, publish the Snap to npm and use its `npm:` id.
+Then set `snap-id="local:http://localhost:8080"` on the widget. Local Snaps must be loaded from a page served over http://localhost (not a `file://` page), using MetaMask Flask. For production, publish the Snap to npm and use its `npm:` id.
 
 `snap/snap.manifest.json` grants `endowment:rpc` with `dapps: true` and the `snap_dialog` permission. The `shasum` is a placeholder until `mm-snap build` fills it in.
 
@@ -137,4 +137,4 @@ Then visit http://localhost:8000/demo.html.
 
 `web/open-me.html` is a single self-contained copy of the demo, with the widget script inlined. Open it directly in a browser (including from the iPhone Files app) with no unzip and no web server. A copy is also at `/workspace/metamask-pay-widget-open-me.html` next to the archives.
 
-MetaMask is available in the desktop browser extension, or when the page is opened inside the MetaMask mobile app browser. A normal mobile browser without MetaMask shows the install link and does not send a payment.
+Use regular MetaMask to run the web widget itself (Send, Swap, Transfer, and Receive) in Chrome, Brave, Edge, or Firefox. Use MetaMask Flask only when running and testing the companion Snap in `snap/` with `local:http://localhost:8080`. Install Flask in a separate browser profile, or temporarily disable regular MetaMask; having both enabled in the same profile can break wallet connections. A normal mobile browser without MetaMask shows the install link and does not send a payment.
