@@ -89,6 +89,24 @@ Events bubble and cross the Shadow DOM (`bubbles: true, composed: true`).
 </script>
 ```
 
+## Send / Swap / Transfer / Receive
+
+`web/demo.html`, `web/open-me.html`, and the root `index.html` organize the page into four tabs:
+
+- **Send** — the existing payment widgets: inline USDC (10,000 USDC default), MetaMask USD (mUSD, `0xacA92E438df0B2401fF60dA7E4337B687a2435DA`), modal ETH, and the Snap-confirmed payment.
+- **Swap** — the thirdweb swap & bridge widget.
+- **Transfer** — a quick wallet-to-wallet transfer. Choose ETH, USDC, or mUSD and enter a destination address (validated as `0x` plus 40 hex characters); the transfer is signed in MetaMask.
+- **Receive** — public receiving addresses with one-click Copy buttons (EVM `0xc62d6e624beef04A2382DD9d07bEf15f2e190E92` and `0xbfe9af3ca746ca173266c2838cb3c62211af33a2`, Bitcoin `1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa` and `1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM`), followed by the live Bitcoin tracker.
+
+## Bitcoin / Mempool.space & Luxor Pool tracker
+
+The Receive tab shows live data from the public Mempool REST API:
+
+- Confirmed balance (`chain_stats.funded_txo_sum - chain_stats.spent_txo_sum`) and confirmed transaction count (`chain_stats.tx_count`) from `<apiBase>/address/<addr>` for the two watched addresses and the three Luxor Mining Pool addresses (`1MkCDCzHpBsYQivp8MxjY5AkTGG1f2baoe`, `39bitUyBcUu3y3hRTtYprKbTp712t4ZWqK`, `32BfKjhByDSxx3BM5vUkQ3NQq9csZR6nt6`).
+- Luxor pool stats from `<apiBase>/v1/mining/pool/luxor`: estimated hashrate (EH/s), 24h and 1-week block counts and share, average block health, total reward (BTC), and all-time blocks.
+- Each address links to `https://mempool.space/address/<addr>`. A Refresh button reloads the data, and loading, partial-failure, and error states are shown inline.
+- **Mempool Enterprise / Custom API Base URL**: defaults to `https://mempool.space/api`. Save & refresh stores a custom base in `localStorage` (`mempoolApiBase`); Reset returns to the default. Only `http(s)` URLs are accepted. No API keys are used or stored.
+
 ## Companion Snap
 
 The Snap in `snap/` implements `confirm_payment`. It opens a `snap_dialog` of type `confirmation` showing the recipient, token, amount, and chain id, and returns `{ approved: boolean }`.
