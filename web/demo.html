@@ -122,6 +122,31 @@
     .recv-row .recv-kind { font-weight: 650; min-width: 64px; }
     .recv-row code { word-break: break-all; }
     .recv-row a { color: #1c1917; }
+  
+    /* Luxor Platform API v2: Get transactions (read-only reporting) */
+    #luxor-tx { margin-top: 24px; }
+    #luxor-tx .ltx-card { background: var(--card, #fff); border: 1px solid var(--line, #e7e5e4); border-radius: 14px; padding: 16px 18px; }
+    #luxor-tx h2 { margin-top: 0; }
+    #luxor-tx .ltx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+    #luxor-tx .ltx-field label { display: block; font-weight: 650; font-size: 0.88rem; margin: 0 0 5px; }
+    #luxor-tx .ltx-field input, #luxor-tx .ltx-field select { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.9rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line, #d6d3d1); background: var(--card2, #fff); color: var(--text, #1c1917); color-scheme: inherit; }
+    #luxor-tx .ltx-field input[type="password"], #luxor-tx .ltx-field input[type="url"], #luxor-tx .ltx-field input[type="text"] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; }
+    #luxor-tx .ltx-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 4px; }
+    #luxor-tx .ltx-check { display: inline-flex; gap: 6px; align-items: center; font-size: 0.86rem; }
+    #luxor-tx .ltx-hint { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted, #57534e); }
+    #luxor-tx .ltx-status { margin: 10px 0 0; font-size: 0.9rem; min-height: 1.2em; color: var(--muted, #57534e); white-space: pre-wrap; }
+    #luxor-tx .ltx-status[data-state="ok"] { color: var(--ok, #166534); }
+    #luxor-tx .ltx-status[data-state="error"] { color: var(--err, #b91c1c); }
+    #luxor-tx .ltx-status[data-state="warn"] { color: var(--warn, #b45309); }
+    #luxor-tx .ltx-table-wrap { overflow-x: auto; margin-top: 10px; }
+    #luxor-tx table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    #luxor-tx th, #luxor-tx td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line, #e7e5e4); vertical-align: top; }
+    #luxor-tx th { color: var(--muted, #57534e); font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
+    #luxor-tx td.num, #luxor-tx th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #luxor-tx td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; word-break: break-all; }
+    #luxor-tx .ltx-pager { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 0.88rem; }
+    #luxor-tx .ltx-curl { margin-top: 10px; }
+    #luxor-tx .ltx-curl pre { margin: 6px 0 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line, #e7e5e4); background: var(--card2, #fafaf9); color: var(--text, #1c1917); font-size: 0.8rem; white-space: pre-wrap; word-break: break-all; }
   </style>
 </head>
 <body>
@@ -361,6 +386,102 @@
         </div>
       </div>
     </section>
+
+    <section id="luxor-tx" aria-labelledby="ltx-title">
+      <div class="ltx-card">
+        <h2 id="ltx-title">Luxor Transactions (Luxor Platform API v2)</h2>
+        <p class="ltx-hint">Read-only reporting from <code>GET {base}/v2/pool/transactions/{currency_type}</code> for your own Luxor Workspace subaccounts or site. Requires your Luxor Workspace API key. Luxor appends the latest data daily at 05:00 AM UTC.</p>
+
+        <div class="ltx-grid">
+          <div class="ltx-field">
+            <label for="ltx-key">Luxor Workspace API key</label>
+            <input id="ltx-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Luxor API key">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-base">Luxor API base URL (or local proxy)</label>
+            <input id="ltx-base" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://app.luxor.tech/api" value="https://app.luxor.tech/api">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-currency">Currency (currency_type)</label>
+            <select id="ltx-currency">
+              <option value="BTC" selected>BTC</option>
+              <option value="SC">SC</option>
+              <option value="ZEC">ZEC</option>
+              <option value="LTC">LTC</option>
+              <option value="DOGE">DOGE</option>
+              <option value="LTC_DOGE">LTC_DOGE</option>
+            </select>
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-start">Start date (start_date)</label>
+            <input id="ltx-start" type="date" required>
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-end">End date (end_date)</label>
+            <input id="ltx-end" type="date" required>
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-subaccounts">Subaccount names (optional)</label>
+            <input id="ltx-subaccounts" type="text" autocomplete="off" spellcheck="false" placeholder="subaccount_names">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-site">Site ID (optional)</label>
+            <input id="ltx-site" type="text" autocomplete="off" spellcheck="false" placeholder="site_id">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-type">Transaction type (optional)</label>
+            <select id="ltx-type">
+              <option value="" selected>All</option>
+              <option value="credit">credit</option>
+              <option value="debit">debit</option>
+            </select>
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-page">Page number</label>
+            <input id="ltx-page" type="number" min="1" step="1" value="1">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-size">Page size (max 5000)</label>
+            <input id="ltx-size" type="number" min="1" max="5000" step="1" value="100">
+          </div>
+        </div>
+
+        <div class="ltx-actions">
+          <button type="button" class="primary btc-btn-primary" id="ltx-fetch">Fetch transactions</button>
+          <button type="button" id="ltx-copy-curl">Copy curl</button>
+          <button type="button" id="ltx-clear-key">Clear key</button>
+          <label class="ltx-check"><input type="checkbox" id="ltx-remember"> Keep key for this tab only (sessionStorage)</label>
+        </div>
+        <p class="ltx-hint">The key is sent only as <code>Authorization: Bearer &lt;token&gt;</code> to the base URL above. It is kept in memory, or in <code>sessionStorage</code> for this tab if you tick the box. It is never written to <code>localStorage</code>, never put in the URL, and never included in the copied curl command.</p>
+        <p class="ltx-status" id="ltx-status" role="status" aria-live="polite">Enter your Luxor API key and press Fetch transactions.</p>
+        <div class="ltx-curl" id="ltx-curl-wrap" hidden>
+          <span class="ltx-hint">Equivalent curl (placeholder key):</span>
+          <pre id="ltx-curl"></pre>
+        </div>
+
+        <div class="ltx-table-wrap">
+          <table id="ltx-table">
+            <thead><tr>
+              <th scope="col">Date / time</th>
+              <th scope="col">Subaccount</th>
+              <th scope="col">Address name</th>
+              <th scope="col">Category</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col" class="num">USD equivalent</th>
+              <th scope="col">Transaction ID</th>
+            </tr></thead>
+            <tbody id="ltx-tbody"><tr><td colspan="8">No transactions loaded yet.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="ltx-pager">
+          <button type="button" id="ltx-prev" disabled>Prev</button>
+          <span id="ltx-pageinfo">Page &mdash;</span>
+          <button type="button" id="ltx-next" disabled>Next</button>
+        </div>
+      </div>
+    </section>
+
 
     </div>
 
@@ -1116,6 +1237,259 @@
             done(fallbackCopy(text));
           }
         });
+      });
+    })();
+  </script>
+
+  <script>
+    /* Luxor Platform API v2 - Get transactions. The API key is runtime-only (memory / optional sessionStorage). */
+    (function () {
+      var DEFAULT_BASE = "https://app.luxor.tech/api";
+      var KEY_SESSION = "luxorTxApiKey";
+      var BASE_STORE = "luxorTxApiBase";
+      var CURRENCIES = ["BTC", "SC", "ZEC", "LTC", "DOGE", "LTC_DOGE"];
+      var $ = function (id) { return document.getElementById(id); };
+      var root = $("luxor-tx");
+      if (!root) return;
+      var keyEl = $("ltx-key"), baseEl = $("ltx-base"), curEl = $("ltx-currency");
+      var startEl = $("ltx-start"), endEl = $("ltx-end"), subEl = $("ltx-subaccounts"), siteEl = $("ltx-site");
+      var typeEl = $("ltx-type"), pageEl = $("ltx-page"), sizeEl = $("ltx-size");
+      var statusEl = $("ltx-status"), tbody = $("ltx-tbody");
+      var prevBtn = $("ltx-prev"), nextBtn = $("ltx-next"), pageInfo = $("ltx-pageinfo");
+      var rememberEl = $("ltx-remember"), curlWrap = $("ltx-curl-wrap"), curlPre = $("ltx-curl");
+      var lastPagination = null;
+      var inFlight = 0;
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function setStatus(msg, state) { statusEl.textContent = msg; if (state) statusEl.setAttribute("data-state", state); else statusEl.removeAttribute("data-state"); }
+      function intOr(v, def, min, max) {
+        var n = parseInt(v, 10);
+        if (!isFinite(n)) n = def;
+        if (n < min) n = min;
+        if (max && n > max) n = max;
+        return n;
+      }
+      function base() {
+        var b = (baseEl.value || "").trim().replace(/\/+$/, "");
+        return b || DEFAULT_BASE;
+      }
+      function params() {
+        return {
+          currency: CURRENCIES.indexOf(curEl.value) >= 0 ? curEl.value : "BTC",
+          start: startEl.value,
+          end: endEl.value,
+          sub: subEl.value.trim(),
+          site: siteEl.value.trim(),
+          type: typeEl.value === "credit" || typeEl.value === "debit" ? typeEl.value : "",
+          page: intOr(pageEl.value, 1, 1),
+          size: intOr(sizeEl.value, 100, 1, 5000)
+        };
+      }
+      function buildUrl(p) {
+        var q = [];
+        if (p.sub) q.push("subaccount_names=" + encodeURIComponent(p.sub));
+        if (p.site) q.push("site_id=" + encodeURIComponent(p.site));
+        q.push("start_date=" + encodeURIComponent(p.start));
+        q.push("end_date=" + encodeURIComponent(p.end));
+        if (p.type) q.push("transaction_type=" + encodeURIComponent(p.type));
+        q.push("page_number=" + p.page);
+        q.push("page_size=" + p.size);
+        return base() + "/v2/pool/transactions/" + encodeURIComponent(p.currency) + "?" + q.join("&");
+      }
+      function curlFor(url) {
+        return 'curl -X GET "' + url + '" \\\n  -H "Authorization: Bearer <YOUR_LUXOR_API_KEY>" \\\n  -H "Accept: application/json"';
+      }
+      function validate(p) {
+        if (!p.start || !p.end) return "Start date and end date are required (YYYY-MM-DD).";
+        if (p.start > p.end) return "Start date must be on or before end date.";
+        return "";
+      }
+      function saveKey() {
+        try {
+          if (rememberEl.checked && keyEl.value) sessionStorage.setItem(KEY_SESSION, keyEl.value);
+          else sessionStorage.removeItem(KEY_SESSION);
+        } catch (e) {}
+      }
+      function saveBase() {
+        try {
+          var b = base();
+          if (b === DEFAULT_BASE) localStorage.removeItem(BASE_STORE); else localStorage.setItem(BASE_STORE, b);
+        } catch (e) {}
+      }
+
+      function fmtAmount(v) {
+        var n = Number(v);
+        return isFinite(n) && v !== null && v !== "" ? n.toFixed(8) : (v == null ? "" : String(v));
+      }
+      function fmtUsd(v) {
+        var n = Number(v);
+        if (!isFinite(n) || v === null || v === "") return v == null ? "" : String(v);
+        return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function cell(tr, text, cls) {
+        var td = document.createElement("td");
+        td.textContent = text == null ? "" : String(text);
+        if (cls) td.className = cls;
+        tr.appendChild(td);
+      }
+      function renderRows(list) {
+        tbody.textContent = "";
+        if (!list.length) {
+          var tr0 = document.createElement("tr");
+          var td0 = document.createElement("td");
+          td0.colSpan = 8; td0.textContent = "No transactions returned for these filters.";
+          tr0.appendChild(td0); tbody.appendChild(tr0);
+          return;
+        }
+        list.forEach(function (t) {
+          t = t || {};
+          var tr = document.createElement("tr");
+          cell(tr, t.date_time);
+          cell(tr, t.subaccount_name);
+          cell(tr, t.address_name);
+          cell(tr, t.transaction_category);
+          cell(tr, t.transaction_type);
+          cell(tr, fmtAmount(t.currency_amount) + (t.currency_type ? " " + t.currency_type : ""), "num");
+          cell(tr, fmtUsd(t.usd_equivalent), "num");
+          cell(tr, t.transaction_id, "mono");
+          tbody.appendChild(tr);
+        });
+      }
+      function hasUrl(u) { return typeof u === "string" && u.trim() !== ""; }
+      function renderPager(pg, fallbackPage) {
+        lastPagination = pg || null;
+        var page = pg && pg.page_number != null ? pg.page_number : fallbackPage;
+        var bits = ["Page " + page];
+        if (pg && pg.page_size != null) bits.push(pg.page_size + " per page");
+        if (pg && pg.item_count != null) bits.push(pg.item_count + " items");
+        pageInfo.textContent = bits.join(" \u00b7 ");
+        prevBtn.disabled = !(Number(page) > 1 || (pg && hasUrl(pg.previous_page_url)));
+        if (pg && Number(page) <= 1 && !hasUrl(pg.previous_page_url)) prevBtn.disabled = true;
+        nextBtn.disabled = !(pg && hasUrl(pg.next_page_url));
+      }
+      function clearPager() {
+        lastPagination = null;
+        prevBtn.disabled = true; nextBtn.disabled = true;
+        pageInfo.textContent = "Page \u2014";
+      }
+
+      function luxorError(status, body) {
+        var parts = ["Luxor API error HTTP " + status];
+        if (body && typeof body === "object") {
+          if (body.statusCode != null && Number(body.statusCode) !== status) parts.push("statusCode " + body.statusCode);
+          if (body.code) parts.push("code " + body.code);
+          if (body.error) parts.push(String(body.error));
+          if (body.message) parts.push(String(body.message));
+        } else if (typeof body === "string" && body.trim()) {
+          parts.push(body.trim().slice(0, 300));
+        }
+        if (status === 401 || status === 403) parts.push("Check that your Luxor Workspace API key is valid and has access to these subaccounts.");
+        return parts.join(" \u00b7 ");
+      }
+
+      function load(pageOverride) {
+        if (pageOverride) { pageEl.value = String(pageOverride); }
+        pageEl.value = String(intOr(pageEl.value, 1, 1));
+        sizeEl.value = String(intOr(sizeEl.value, 100, 1, 5000));
+        var p = params();
+        var err = validate(p);
+        if (err) { setStatus(err, "error"); return; }
+        var key = keyEl.value.trim();
+        if (!key) { setStatus("Enter your Luxor Workspace API key first. You can still use Copy curl to run the request manually.", "error"); return; }
+        saveKey(); saveBase();
+        var url = buildUrl(p);
+        var ticket = ++inFlight;
+        setStatus("Loading Luxor transactions\u2026", "loading");
+        var res0;
+        fetch(url, { method: "GET", headers: { "Authorization": "Bearer " + key, "Accept": "application/json" }, credentials: "omit", cache: "no-store" })
+          .then(function (res) {
+            res0 = res;
+            return res.text().then(function (txt) {
+              var body = null;
+              try { body = txt ? JSON.parse(txt) : null; } catch (e) { body = txt; }
+              return { ok: res.ok, status: res.status, body: body };
+            });
+          })
+          .then(function (r) {
+            if (ticket !== inFlight) return;
+            if (!r.ok) {
+              setStatus(luxorError(r.status, r.body), "error");
+              clearPager();
+              return;
+            }
+            var body = r.body && typeof r.body === "object" ? r.body : {};
+            var list = Array.isArray(body.transactions) ? body.transactions : [];
+            renderRows(list);
+            renderPager(body.pagination, p.page);
+            setStatus("Loaded " + list.length + " " + p.currency + " transaction" + (list.length === 1 ? "" : "s") + " (" + p.start + " to " + p.end + ").", "ok");
+          })
+          .catch(function (e) {
+            if (ticket !== inFlight) return;
+            clearPager();
+            var msg = (e && e.message) ? e.message : String(e);
+            if (e instanceof TypeError || /fetch|network|cors/i.test(msg)) {
+              setStatus("The browser blocked this request to " + base() + " (CORS or network error: " + msg + "). Luxor's API may not allow direct calls from this page's origin. Use Copy curl to run the same request from a terminal, or set the Luxor API base URL to a local proxy that forwards to https://app.luxor.tech/api and allows this origin.", "warn");
+            } else {
+              setStatus("Request failed: " + msg, "error");
+            }
+          });
+      }
+
+      function copyCurl() {
+        var p = params();
+        var err = validate(p);
+        if (err) { setStatus(err, "error"); return; }
+        var cmd = curlFor(buildUrl(p));
+        curlPre.textContent = cmd;
+        curlWrap.hidden = false;
+        function done() { setStatus("Copied curl command with the <YOUR_LUXOR_API_KEY> placeholder (your real key is not included).", "ok"); }
+        function fallback() {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = cmd; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px";
+            document.body.appendChild(ta); ta.select();
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            if (ok) done(); else setStatus("Curl command shown below; copy it manually.", "warn");
+          } catch (e) { setStatus("Curl command shown below; copy it manually.", "warn"); }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd).then(done, fallback);
+        else fallback();
+      }
+
+      // Defaults: start = 30 days ago, end = today (local date).
+      var today = new Date();
+      var ago = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30);
+      startEl.value = ymd(ago);
+      endEl.value = ymd(today);
+      try {
+        var sb = localStorage.getItem(BASE_STORE);
+        if (sb) baseEl.value = sb;
+        var sk = sessionStorage.getItem(KEY_SESSION);
+        if (sk) { keyEl.value = sk; rememberEl.checked = true; }
+      } catch (e) {}
+
+      $("ltx-fetch").addEventListener("click", function () { load(); });
+      $("ltx-copy-curl").addEventListener("click", copyCurl);
+      $("ltx-clear-key").addEventListener("click", function () {
+        keyEl.value = ""; rememberEl.checked = false;
+        try { sessionStorage.removeItem(KEY_SESSION); } catch (e) {}
+        setStatus("Luxor API key cleared.", "ok");
+      });
+      rememberEl.addEventListener("change", saveKey);
+      keyEl.addEventListener("change", saveKey);
+      baseEl.addEventListener("change", saveBase);
+      prevBtn.addEventListener("click", function () {
+        var cur = lastPagination && lastPagination.page_number != null ? Number(lastPagination.page_number) : intOr(pageEl.value, 1, 1);
+        load(Math.max(1, cur - 1));
+      });
+      nextBtn.addEventListener("click", function () {
+        var cur = lastPagination && lastPagination.page_number != null ? Number(lastPagination.page_number) : intOr(pageEl.value, 1, 1);
+        load(cur + 1);
+      });
+      [keyEl, startEl, endEl, subEl, siteEl].forEach(function (el) {
+        el.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); load(); } });
       });
     })();
   </script>

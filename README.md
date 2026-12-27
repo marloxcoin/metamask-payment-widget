@@ -109,6 +109,17 @@ The Receive tab shows live data from the public Mempool REST API:
 - **Live WebSocket feed**: the tracker connects to the free public `wss://mempool.space/api/v1/ws` (derived from the configured API base) and streams the latest block height, mempool transaction count and backlog vsize, projected mempool blocks, recommended fees, and the difficulty adjustment. A status pill shows `WebSocket Live`, `Reconnecting…`, or `REST Fallback`. If the socket drops, it reconnects with exponential backoff (1s up to 30s) and the same network stats are loaded over REST (`/blocks/tip/height`, `/mempool`, `/v1/fees/recommended`, `/v1/fees/mempool-blocks`, `/v1/difficulty-adjustment`) on page load, Refresh, and after a disconnect.
 - **Live address watch (WebSocket)**: pick one tracked Bitcoin address to follow live (`track-address`). When it gets a new mempool or confirmed transaction, its row refreshes immediately. The choice is saved in `localStorage` (`mempoolWsWatchAddress`). Luxor pool stats and the other address balances stay on REST.
 
+### Luxor Transactions (Luxor Platform API v2)
+
+A **Luxor Transactions** panel calls the read-only Luxor reporting endpoint `GET {base}/v2/pool/transactions/{currency_type}` for your own Luxor Workspace subaccounts or site.
+
+- **Base URL**: defaults to `https://app.luxor.tech/api`. It can be changed to a local proxy if the browser blocks the direct call (CORS). A custom base URL is saved in `localStorage`; the API key never is.
+- **API key**: entered at runtime in a password-masked field and sent as `Authorization: Bearer <token>`. It is kept in memory only, or in `sessionStorage` for the current tab if **Keep key for this tab only** is ticked. It is never hardcoded, never committed, never put in the request URL, and never written to `localStorage`. **Clear key** removes it.
+- **Filters**: `currency_type` (`BTC` default, `SC`, `ZEC`, `LTC`, `DOGE`, `LTC_DOGE`), required `start_date` (default 30 days ago) and `end_date` (default today), optional `subaccount_names`, `site_id`, and `transaction_type` (All, `credit`, `debit`), plus `page_number` (default 1) and `page_size` (default 100, max 5000).
+- **Results**: a table of `date_time`, `subaccount_name`, `address_name`, `transaction_category`, `transaction_type`, `currency_amount` (8 decimals), `usd_equivalent`, and `transaction_id`, with **Prev** / **Next** pagination driven by `pagination.page_number`, `item_count`, `previous_page_url`, and `next_page_url`.
+- **Copy curl**: copies the equivalent `curl` command with the placeholder `<YOUR_LUXOR_API_KEY>` instead of the real key.
+- **Errors**: Luxor `400`/`401`/`403` JSON errors are shown with `statusCode`, `code`, `error`, and `message`. If the browser blocks the request (CORS), the status explains that and points to **Copy curl** or a custom proxy base URL.
+
 ## Companion Snap
 
 The Snap in `snap/` implements `confirm_payment`. It opens a `snap_dialog` of type `confirmation` showing the recipient, token, amount, and chain id, and returns `{ approved: boolean }`.
