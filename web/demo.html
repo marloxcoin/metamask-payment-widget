@@ -311,7 +311,29 @@
               <option value="USDC" selected>USDC</option>
               <option value="ETH">ETH</option>
               <option value="MUSD">mUSD (MetaMask USD)</option>
+              <option value="CUSTOM">Custom ERC-20</option>
             </select>
+            <div class="custom-erc20" id="custom-erc20-fields" hidden style="margin-top:10px;">
+              <label for="custom-token-address">Contract address</label>
+              <input id="custom-token-address" type="text" spellcheck="false" autocomplete="off" placeholder="0x&hellip;">
+              <div style="display:grid; grid-template-columns: 1fr 110px; gap: 8px;">
+                <div>
+                  <label for="custom-token-symbol" style="margin-top:8px;">Token symbol (optional)</label>
+                  <input id="custom-token-symbol" type="text" spellcheck="false" autocomplete="off" placeholder="TOKEN" maxlength="20">
+                </div>
+                <div>
+                  <label for="custom-token-decimals" style="margin-top:8px;">Decimals</label>
+                  <input id="custom-token-decimals" type="number" min="0" max="18" step="1" inputmode="numeric" value="18">
+                </div>
+              </div>
+              <label for="custom-token-network" style="margin-top:8px;">Network</label>
+              <select id="custom-token-network">
+                <option value="0x2105" selected>Base Mainnet (8453 / 0x2105)</option>
+                <option value="0x1">Ethereum Mainnet (1 / 0x1)</option>
+              </select>
+              <div style="margin-top:10px;"><button type="button" class="mini-btn" id="custom-token-load">Load token metadata</button></div>
+              <p class="flow-hint" id="custom-token-status" role="status"></p>
+            </div>
             <p class="flow-hint" id="transfer-token-info">USDC &middot; Base Mainnet (8453 / 0x2105) &middot; <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code> &middot; 6 decimals</p>
           </div>
           <div>
@@ -1274,6 +1296,11 @@
         if (!transferWidget) return;
         var t = tokenSel ? tokenSel.value : "USDC";
         var rcpt = recipientInput ? recipientInput.value.trim() : "";
+        if (t === "CUSTOM") {
+          syncCustomNetwork();
+          return;
+        }
+        if (customNet) customNet.disabled = false;
         if (t !== "MUSD" && isCoinbaseReceive(rcpt)) {
           transferWidget.setAttribute("chain-id", "0x2105");
           transferWidget.setAttribute("usdc-contract", BASE_USDC);
@@ -1292,12 +1319,14 @@
           var r2 = recipientInput ? recipientInput.value.trim() : "";
           return isCoinbaseReceive(r2) ? "ETH \u00b7 native Ether \u00b7 18 decimals \u00b7 Base Mainnet (8453 / 0x2105)" : "ETH \u00b7 native Ether \u00b7 18 decimals";
         }
-        return "mUSD (MetaMask USD) \u00b7 0xacA92E438df0B2401fF60dA7E4337B687a2435DA \u00b7 6 decimals \u00b7 Ethereum Mainnet";
+        if (t === "CUSTOM") return customInfoText();
+        return "mUSD (MetaMask USD) · 0xacA92E438df0B2401fF60dA7E4337B687a2435DA · 6 decimals · Ethereum Mainnet";
       }
       function refreshTokenInfo() {
         if (!tokenInfo) return;
         var t = tokenSel ? tokenSel.value : "USDC";
-        if (t !== "USDC" && t !== "ETH" && t !== "MUSD") t = "USDC";
+        if (t !== "USDC" && t !== "ETH" && t !== "MUSD" && t !== "CUSTOM") t = "USDC";
+        applyCustomToken();
         tokenInfo.textContent = tokenInfoText(t);
         syncTransferChain();
       }
@@ -1305,7 +1334,7 @@
       if (tokenSel && transferWidget) {
         tokenSel.addEventListener("change", function () {
           var t = tokenSel.value;
-          if (t !== "USDC" && t !== "ETH" && t !== "MUSD") t = "USDC";
+          if (t !== "USDC" && t !== "ETH" && t !== "MUSD" && t !== "CUSTOM") t = "USDC";
           transferWidget.setAttribute("token", t);
           refreshTokenInfo();
         });
@@ -1336,6 +1365,128 @@
           syncRecipient();
         });
       });
+
+
+      /* Custom ERC-20 (Transfer) */
+      var customBox = document.getElementById("custom-erc20-fields");
+      var customAddr = document.getElementById("custom-token-address");
+      var customSym = document.getElementById("custom-token-symbol");
+      var customDec = document.getElementById("custom-token-decimals");
+      var customNet = document.getElementById("custom-token-network");
+      var customLoad = document.getElementById("custom-token-load");
+      var customStatus = document.getElementById("custom-token-status");
+      function isCustomSelected() { return !!tokenSel && tokenSel.value === "CUSTOM"; }
+      function customDecimalsValue() {
+        var raw = customDec ? customDec.value.trim() : "";
+        return /^(?:[0-9]|1[0-8])$/.test(raw) ? raw : "18";
+      }
+      function setCustomStatus(text, bad) {
+        if (!customStatus) return;
+        customStatus.textContent = text;
+        customStatus.classList.toggle("bad", !!bad);
+      }
+      function applyCustomToken() {
+        if (!transferWidget) return;
+        var custom = isCustomSelected();
+        if (customBox) customBox.hidden = !custom;
+        if (!custom) return;
+        transferWidget.setAttribute("custom-token-fields", "false");
+        transferWidget.setAttribute("custom-token-address", customAddr ? customAddr.value.trim() : "");
+        transferWidget.setAttribute("custom-token-symbol", customSym ? customSym.value.trim() : "");
+        transferWidget.setAttribute("custom-token-decimals", customDecimalsValue());
+      }
+      function customNetworkLabel() {
+        var id = transferWidget ? transferWidget.getAttribute("chain-id") : "0x2105";
+        return id === "0x1" ? "Ethereum Mainnet" : "Base Mainnet (8453 / 0x2105)";
+      }
+      function customInfoText() {
+        var addr = customAddr ? customAddr.value.trim() : "";
+        var sym = (customSym && customSym.value.trim()) || "TOKEN";
+        var shown = /^0x[0-9a-fA-F]{40}$/.test(addr) ? addr : (addr ? "invalid contract address" : "enter a contract address");
+        return "Custom ERC-20 \u00b7 " + sym + " \u00b7 " + shown + " \u00b7 " + customDecimalsValue() + " decimals \u00b7 " + customNetworkLabel();
+      }
+      function syncCustomNetwork() {
+        if (!customNet || !transferWidget || !isCustomSelected()) return;
+        var rcpt = recipientInput ? recipientInput.value.trim() : "";
+        if (isCoinbaseReceive(rcpt)) {
+          customNet.value = "0x2105";
+          customNet.disabled = true;
+        } else {
+          customNet.disabled = false;
+        }
+        transferWidget.setAttribute("chain-id", customNet.value === "0x1" ? "0x1" : "0x2105");
+        transferWidget.removeAttribute("usdc-contract");
+      }
+      function decodeCustomSymbol(hex) {
+        var h = String(hex || "").replace(/^0x/i, "");
+        if (!h) return "";
+        var bytes = [];
+        for (var i = 0; i + 1 < h.length; i += 2) bytes.push(parseInt(h.slice(i, i + 2), 16));
+        function word(off) { if (off + 32 > bytes.length) return null; var n = 0; for (var j = 0; j < 32; j++) n = n * 256 + bytes[off + j]; return n; }
+        function text(arr) {
+          var clean = arr.filter(function (b) { return b !== 0; });
+          try { return new TextDecoder("utf-8").decode(new Uint8Array(clean)).trim(); }
+          catch (e) { return String.fromCharCode.apply(null, clean).trim(); }
+        }
+        if (bytes.length === 32) return text(bytes);
+        if (bytes.length < 64) return "";
+        var off = word(0);
+        if (off === null) return "";
+        var len = word(off);
+        if (len === null || len <= 0 || len > 64 || off + 32 + len > bytes.length) return "";
+        return text(bytes.slice(off + 32, off + 32 + len));
+      }
+      function findMetadataProvider() {
+        var w = transferWidget;
+        if (w && w._provider) return w._provider;
+        if (window.ethereum) return window.ethereum;
+        return null;
+      }
+      if (customLoad) {
+        customLoad.addEventListener("click", function () {
+          var addr = customAddr ? customAddr.value.trim() : "";
+          if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { setCustomStatus("Enter a contract address: 0x followed by 40 hex characters.", true); return; }
+          var provider = findMetadataProvider();
+          if (!provider || typeof provider.request !== "function") { setCustomStatus("No wallet provider is connected. Enter the symbol and decimals manually.", true); return; }
+          setCustomStatus("Loading token metadata\u2026", false);
+          var call = function (data) {
+            try {
+              return Promise.resolve(provider.request({ method: "eth_call", params: [{ to: addr, data: data }, "latest"] })).then(function (r) { return r; }, function () { return null; });
+            } catch (e) { return Promise.resolve(null); }
+          };
+          Promise.all([call("0x95d89b41"), call("0x313ce567")]).then(function (res) {
+            if (res[0] === null && res[1] === null) { setCustomStatus("Could not read token metadata from the wallet. Enter the symbol and decimals manually.", true); return; }
+            var sym = res[0] ? decodeCustomSymbol(res[0]).slice(0, 20) : "";
+            var dec = null;
+            if (res[1] && /^0x[0-9a-fA-F]+$/.test(res[1])) {
+              var n = parseInt(res[1], 16);
+              if (n >= 0 && n <= 18) dec = n;
+            }
+            if (sym && customSym) customSym.value = sym;
+            if (dec !== null && customDec) customDec.value = String(dec);
+            applyCustomToken();
+            refreshTokenInfo();
+            if (!sym && dec === null) setCustomStatus("The contract did not return token metadata. Enter the symbol and decimals manually.", true);
+            else setCustomStatus("Loaded " + (sym || "symbol unavailable") + (dec !== null ? " \u00b7 " + dec + " decimals" : " \u00b7 decimals unavailable") + ".", false);
+          }, function () {
+            setCustomStatus("Could not read token metadata from the wallet. Enter the symbol and decimals manually.", true);
+          });
+        });
+      }
+      [customAddr, customSym, customDec].forEach(function (el) {
+        if (!el) return;
+        el.addEventListener("input", function () {
+          setCustomStatus("", false);
+          applyCustomToken();
+          if (isCustomSelected()) refreshTokenInfo();
+        });
+      });
+      if (customNet) {
+        customNet.addEventListener("change", function () {
+          syncCustomNetwork();
+          if (isCustomSelected()) refreshTokenInfo();
+        });
+      }
 
       /* Receive copy buttons */
       function fallbackCopy(text) {

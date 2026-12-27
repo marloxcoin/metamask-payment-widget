@@ -47,12 +47,16 @@ The demo pages use `recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"` as t
 | Attribute | Default | Description |
 | --- | --- | --- |
 | `recipient` | none | Receiving address, `0x` plus 40 hex characters. Required before a payment can be sent. |
-| `token` | `USDC` | `USDC` or `ETH`. |
+| `token` | `USDC` | `USDC`, `ETH`, `MUSD` (MetaMask USD), or `CUSTOM` (any ERC-20). |
 | `amount` | empty | Default amount. The user can edit it unless `lock-amount="true"`. |
 | `lock-amount` | `false` | `true` makes the amount read-only. |
 | `chain-id` | `0x1` | Hex chain id. The widget asks MetaMask to switch if the wallet is on another chain. |
 | `usdc-contract` | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | ERC-20 contract used for USDC transfers. |
 | `token-decimals` | `6` | Decimals for the ERC-20 token. ETH always uses 18. |
+| `custom-token-address` | none | ERC-20 contract (`0x` plus 40 hex characters) used when `token="CUSTOM"`. |
+| `custom-token-symbol` | `TOKEN` | Display symbol for the custom ERC-20. |
+| `custom-token-decimals` | `18` | Decimals for the custom ERC-20, whole number 0-18. |
+| `custom-token-fields` | shown | `false` hides the widget's own custom token inputs, for pages that provide their own. |
 | `snap-id` | none | Optional Snap id (`local:http://localhost:8080`, `npm:...`). |
 | `modal` | `false` | `true` renders a trigger button that opens an accessible dialog (Escape, close button, and backdrop click dismiss it). |
 | `label` | `Pay with MetaMask` | Trigger button and header label. |
@@ -89,13 +93,30 @@ Events bubble and cross the Shadow DOM (`bubbles: true, composed: true`).
 </script>
 ```
 
+## Custom ERC-20
+
+Set `token="CUSTOM"` to send any ERC-20. The widget shows inputs for the contract address, an optional symbol, and decimals, plus a **Load token metadata** button that reads `symbol()` and `decimals()` from the token contract through MetaMask. The same values can be preset with attributes:
+
+```html
+<metamask-pay-widget
+  recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
+  token="CUSTOM"
+  chain-id="0x2105"
+  custom-token-address="0xYourTokenContract"
+  custom-token-symbol="TOKEN"
+  custom-token-decimals="18">
+</metamask-pay-widget>
+```
+
+The payment calls `transfer(address,uint256)` (selector `0xa9059cbb`) on the custom contract, with the amount scaled by the custom decimals.
+
 ## Send / Swap / Transfer / Receive
 
 `web/demo.html`, `web/open-me.html`, and the root `index.html` organize the page into four tabs:
 
 - **Send** — the existing payment widgets: inline USDC (10,000 USDC default), MetaMask USD (mUSD, `0xacA92E438df0B2401fF60dA7E4337B687a2435DA`), modal ETH, and the Snap-confirmed payment.
 - **Swap** — the thirdweb swap & bridge widget.
-- **Transfer** — a quick wallet-to-wallet transfer. Choose ETH, USDC, or mUSD and enter a destination address (validated as `0x` plus 40 hex characters); the transfer is signed in MetaMask. When the destination is the Coinbase receive address `0x796eD02C4476046371A31E89A07B6366FdC1F4CE`, USDC and ETH transfers use Base Mainnet (`0x2105`), and USDC uses the native Base contract `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. mUSD transfers, and USDC transfers to other destinations, stay on Ethereum Mainnet.
+- **Transfer** — a quick wallet-to-wallet transfer. Choose ETH, USDC, or mUSD and enter a destination address (validated as `0x` plus 40 hex characters); the transfer is signed in MetaMask. When the destination is the Coinbase receive address `0x796eD02C4476046371A31E89A07B6366FdC1F4CE`, USDC and ETH transfers use Base Mainnet (`0x2105`), and USDC uses the native Base contract `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. mUSD transfers, and USDC transfers to other destinations, stay on Ethereum Mainnet. **Custom ERC-20** is also available: it shows fields for the contract address (`0x` plus 40 hex characters), an optional token symbol, decimals (whole number 0-18, default 18), and a network choice (Base Mainnet by default, or Ethereum Mainnet). **Load token metadata** reads `symbol()` (`0x95d89b41`) and `decimals()` (`0x313ce567`) with `eth_call` through the connected wallet, and falls back to manual entry if no wallet is available. The transfer calls `transfer(address,uint256)` on the custom contract with the entered decimals.
 - **Receive** — public receiving addresses with one-click Copy buttons (EVM `0xc62d6e624beef04A2382DD9d07bEf15f2e190E92`, and the Coinbase receive address `0x796eD02C4476046371A31E89A07B6366FdC1F4CE` on Base Mainnet with a BaseScan link and the native Base USDC contract `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, Bitcoin `1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa` and `1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM`), followed by the live Bitcoin tracker.
 
 ## Bitcoin / Mempool.space & Luxor Pool tracker

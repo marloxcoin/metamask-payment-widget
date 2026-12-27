@@ -9,12 +9,16 @@
  *
  * Attributes:
  *   recipient        Ethereum receiving address (0x + 40 hex chars). Required to pay.
- *   token            "USDC" (default), "ETH", or "MUSD" (MetaMask USD, mUSD).
+ *   token            "USDC" (default), "ETH", "MUSD" (MetaMask USD, mUSD), or "CUSTOM" (any ERC-20).
  *   amount           Default payment amount, editable unless lock-amount="true".
  *   lock-amount      "true" makes the amount read-only.
  *   chain-id         Hex chain id, default "0x1" (Ethereum Mainnet).
  *   usdc-contract    ERC-20 contract, default mainnet USDC.
  *   token-decimals   ERC-20 decimals, default 6 (ETH always uses 18).
+ *   custom-token-address   ERC-20 contract (0x + 40 hex chars) used when token="CUSTOM".
+ *   custom-token-symbol    Display symbol for the custom ERC-20, default "TOKEN".
+ *   custom-token-decimals  Decimals for the custom ERC-20, integer 0-18, default 18.
+ *   custom-token-fields    "false" hides the widget's own custom token inputs (when the page supplies them).
  *   snap-id          Optional Snap id, e.g. "local:http://localhost:8080" or "npm:...".
  *   modal            "true" renders a trigger button that opens a modal dialog.
  *   label            Button/header label, default "Pay with MetaMask".
@@ -233,6 +237,16 @@
     "button:disabled { opacity: 0.6; cursor: progress; }",
     ".primary { background: var(--mm-accent); color: var(--mm-accent-fg); }",
     ".secondary { background: transparent; color: var(--mm-fg); border-color: var(--mm-border); }",
+    ".custom-token { margin-top: 12px; padding: 10px 12px 12px; border-radius: 10px; border: 1px solid var(--mm-border); }",
+    ".custom-token[hidden] { display: none; }",
+    ".custom-token label { margin-top: 8px; }",
+    ".custom-token label:first-child { margin-top: 0; }",
+    ".custom-token input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }",
+    ".custom-token .custom-row { display: grid; grid-template-columns: 1fr 90px; gap: 8px; }",
+    ".custom-token button { margin-top: 10px; padding: 7px 12px; font-size: 0.85rem; }",
+    ".custom-status { margin: 8px 0 0; font-size: 0.82rem; color: var(--mm-muted); overflow-wrap: anywhere; }",
+    ".custom-status.error { color: var(--mm-danger); }",
+    ".custom-status.ok { color: var(--mm-ok); }",
     ".status { margin-top: 12px; font-size: 0.88rem; overflow-wrap: anywhere; }",
     ".status.error { color: var(--mm-danger); }",
     ".status.ok { color: var(--mm-ok); }",
@@ -263,12 +277,75 @@
 
   var uid = 0;
 
+  /* ---------- custom ERC-20 metadata (symbol / decimals via eth_call) ---------- */
+
+  var SYMBOL_SELECTOR = "0x95d89b41";
+  var DECIMALS_SELECTOR = "0x313ce567";
+
+  function hexToBytes(hex) {
+    var h = String(hex || "").replace(/^0x/i, "");
+    if (h.length % 2) h = "0" + h;
+    var out = [];
+    for (var i = 0; i < h.length; i += 2) out.push(parseInt(h.slice(i, i + 2), 16));
+    return out;
+  }
+
+  function bytesToText(bytes) {
+    var clean = bytes.filter(function (b) { return b !== 0; });
+    try {
+      return new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(clean)).trim();
+    } catch (e) {
+      return String.fromCharCode.apply(null, clean).trim();
+    }
+  }
+
+  function wordAt(bytes, offset) {
+    if (offset + 32 > bytes.length) return null;
+    var n = 0;
+    for (var i = 0; i < 32; i++) n = n * 256 + bytes[offset + i];
+    return n;
+  }
+
+  /** Decode an ABI-encoded string return value, or a bytes32 symbol. */
+  function decodeSymbolResult(hex) {
+    var bytes = hexToBytes(hex);
+    if (!bytes.length) return "";
+    if (bytes.length === 32) return bytesToText(bytes);
+    if (bytes.length < 64) return "";
+    var offset = wordAt(bytes, 0);
+    if (offset === null || offset + 32 > bytes.length) return "";
+    var len = wordAt(bytes, offset);
+    if (len === null || len <= 0 || len > 64 || offset + 32 + len > bytes.length) return "";
+    return bytesToText(bytes.slice(offset + 32, offset + 32 + len));
+  }
+
+  function decodeDecimalsResult(hex) {
+    var bytes = hexToBytes(hex);
+    if (bytes.length < 32) return null;
+    var n = wordAt(bytes, 0);
+    return n !== null && n >= 0 && n <= 18 ? n : null;
+  }
+
+  async function readErc20Metadata(provider, address) {
+    var call = function (data) {
+      return Promise.resolve(provider.request({ method: "eth_call", params: [{ to: address, data: data }, "latest"] }))
+        .then(function (r) { return r; }, function () { return null; });
+    };
+    var results = await Promise.all([call(SYMBOL_SELECTOR), call(DECIMALS_SELECTOR)]);
+    if (results[0] === null && results[1] === null) throw new Error("metadata unavailable");
+    return {
+      symbol: results[0] ? decodeSymbolResult(results[0]).slice(0, 20) : "",
+      decimals: results[1] ? decodeDecimalsResult(results[1]) : null
+    };
+  }
+
   /* ---------- element ---------- */
 
   class MetamaskPayWidget extends HTMLElement {
     static get observedAttributes() {
       return ["recipient", "token", "amount", "lock-amount", "chain-id", "usdc-contract",
-        "token-decimals", "snap-id", "modal", "label", "theme"];
+        "token-decimals", "snap-id", "modal", "label", "theme",
+        "custom-token-address", "custom-token-symbol", "custom-token-decimals", "custom-token-fields"];
     }
 
     constructor() {
@@ -316,15 +393,26 @@
       var t = String(this.getAttribute("token") || "USDC").trim().toUpperCase();
       if (t === "ETH") return "ETH";
       if (t === "MUSD") return "MUSD";
+      if (t === "CUSTOM" || t === "CUSTOM_ERC20" || t === "CUSTOM-ERC20" || t === "CUSTOMERC20") return "CUSTOM";
       return "USDC";
     }
 
     get tokenSymbol() {
+      if (this.token === "CUSTOM") {
+        var cs = String(this.getAttribute("custom-token-symbol") || "").trim();
+        return cs || "TOKEN";
+      }
       return this.token === "MUSD" ? "mUSD" : this.token;
     }
 
     get decimals() {
       if (this.token === "ETH") return 18;
+      if (this.token === "CUSTOM") {
+        var craw = this.getAttribute("custom-token-decimals");
+        if (craw === null || String(craw).trim() === "") return 18;
+        var cn = Number(String(craw).trim());
+        return Number.isInteger(cn) && cn >= 0 && cn <= 18 ? cn : 18;
+      }
       var raw = this.getAttribute("token-decimals");
       if (raw === null || raw === "") return 6;
       var n = parseInt(raw, 10);
@@ -340,6 +428,7 @@
     }
 
     get tokenContract() {
+      if (this.token === "CUSTOM") return String(this.getAttribute("custom-token-address") || "").trim();
       var override = this.getAttribute("usdc-contract");
       if (override !== null && String(override).trim() !== "") return String(override).trim();
       if (this.token === "MUSD") return DEFAULT_MUSD;
@@ -373,6 +462,18 @@
           '<div class="amount-row">' +
             '<input id="' + id + '-amount" class="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">' +
             '<span class="token" aria-label="Token"></span>' +
+          '</div>' +
+          '<div class="custom-token" hidden>' +
+            '<label for="' + id + '-custom-address">Contract address</label>' +
+            '<input id="' + id + '-custom-address" class="custom-address" type="text" spellcheck="false" autocomplete="off" placeholder="0x\u2026">' +
+            '<div class="custom-row">' +
+              '<div><label for="' + id + '-custom-symbol">Token symbol (optional)</label>' +
+              '<input id="' + id + '-custom-symbol" class="custom-symbol" type="text" spellcheck="false" autocomplete="off" placeholder="TOKEN" maxlength="20"></div>' +
+              '<div><label for="' + id + '-custom-decimals">Decimals</label>' +
+              '<input id="' + id + '-custom-decimals" class="custom-decimals" type="number" min="0" max="18" step="1" inputmode="numeric" value="18"></div>' +
+            '</div>' +
+            '<button type="button" class="secondary custom-load">Load token metadata</button>' +
+            '<p class="custom-status" role="status" aria-live="polite"></p>' +
           '</div>' +
           '<div class="meta">' +
             '<div><span>To</span><code class="recipient"></code></div>' +
@@ -417,6 +518,12 @@
         snapRow: $(".snap-row"),
         snap: $(".snap"),
         missing: $(".missing"),
+        customBox: $(".custom-token"),
+        customAddress: $(".custom-address"),
+        customSymbol: $(".custom-symbol"),
+        customDecimals: $(".custom-decimals"),
+        customLoad: $(".custom-load"),
+        customStatus: $(".custom-status"),
         connect: $(".connect"),
         snapBtn: $(".snap-btn"),
         pay: $(".pay"),
@@ -432,6 +539,17 @@
       this._els.connect.addEventListener("click", function () { self.connect(); });
       this._els.snapBtn.addEventListener("click", function () { self.connectSnap(); });
       this._els.pay.addEventListener("click", function () { self.pay(); });
+      this._els.customAddress.addEventListener("input", function () {
+        self._setCustomStatus("", "");
+        self.setAttribute("custom-token-address", self._els.customAddress.value.trim());
+      });
+      this._els.customSymbol.addEventListener("input", function () {
+        self.setAttribute("custom-token-symbol", self._els.customSymbol.value.trim());
+      });
+      this._els.customDecimals.addEventListener("input", function () {
+        self.setAttribute("custom-token-decimals", self._els.customDecimals.value.trim());
+      });
+      this._els.customLoad.addEventListener("click", function () { self.loadCustomTokenMetadata(); });
       if (this._els.trigger) {
         this._els.trigger.addEventListener("click", function () { self.openModal(); });
         this._els.close.addEventListener("click", function () { self.closeModal(); });
@@ -460,7 +578,60 @@
       e.snapBtn.hidden = !snapId;
       e.snap.textContent = snapId;
       e.snap.title = snapId;
+      this._syncCustomFields();
       this._renderAccount();
+    }
+
+    _syncCustomFields() {
+      var e = this._els;
+      if (!e || !e.customBox) return;
+      var show = this.token === "CUSTOM" && String(this.getAttribute("custom-token-fields") || "").toLowerCase() !== "false";
+      e.customBox.hidden = !show;
+      var addr = String(this.getAttribute("custom-token-address") || "").trim();
+      if (e.customAddress.value.trim() !== addr && this._root.activeElement !== e.customAddress) e.customAddress.value = addr;
+      var sym = String(this.getAttribute("custom-token-symbol") || "").trim();
+      if (e.customSymbol.value.trim() !== sym && this._root.activeElement !== e.customSymbol) e.customSymbol.value = sym;
+      var dec = this.getAttribute("custom-token-decimals");
+      dec = dec === null || String(dec).trim() === "" ? "18" : String(dec).trim();
+      if (e.customDecimals.value !== dec && this._root.activeElement !== e.customDecimals) e.customDecimals.value = dec;
+    }
+
+    _setCustomStatus(text, state) {
+      var el = this._els && this._els.customStatus;
+      if (!el) return;
+      el.textContent = text;
+      el.className = "custom-status" + (state ? " " + state : "");
+    }
+
+    /** Read symbol() and decimals() of the custom ERC-20 through the connected wallet provider. */
+    async loadCustomTokenMetadata() {
+      var address = String(this.getAttribute("custom-token-address") || "").trim();
+      if (!isAddress(address)) {
+        this._setCustomStatus("Enter a contract address: 0x followed by 40 hex characters.", "error");
+        return null;
+      }
+      var provider = this._refreshProviderState();
+      if (!provider) {
+        this._setCustomStatus("No wallet provider is connected. Enter the symbol and decimals manually.", "error");
+        return null;
+      }
+      this._setCustomStatus("Loading token metadata\u2026", "");
+      try {
+        var meta = await readErc20Metadata(provider, address);
+        if (meta.symbol) this.setAttribute("custom-token-symbol", meta.symbol);
+        if (meta.decimals !== null) this.setAttribute("custom-token-decimals", String(meta.decimals));
+        this._syncCustomFields();
+        this._syncFromAttributes();
+        if (!meta.symbol && meta.decimals === null) {
+          this._setCustomStatus("The contract did not return token metadata. Enter the symbol and decimals manually.", "error");
+        } else {
+          this._setCustomStatus("Loaded " + (meta.symbol || this.tokenSymbol) + (meta.decimals !== null ? " \u00b7 " + meta.decimals + " decimals" : "") + ".", "ok");
+        }
+        return meta;
+      } catch (err) {
+        this._setCustomStatus("Could not read token metadata from the wallet. Enter the symbol and decimals manually.", "error");
+        return null;
+      }
     }
 
     _renderAccount() {
@@ -689,7 +860,11 @@
         tx.value = toHexQuantity(units);
       } else {
         var contract = this.tokenContract;
-        if (!isAddress(contract)) throw widgetError("invalid_token_contract", "Token contract must be a 0x address with 40 hex characters.");
+        if (!isAddress(contract)) {
+          throw this.token === "CUSTOM"
+            ? widgetError("invalid_custom_token", "Custom ERC-20 contract address must be 0x followed by 40 hex characters.")
+            : widgetError("invalid_token_contract", "Token contract must be a 0x address with 40 hex characters.");
+        }
         tx.to = contract;
         tx.value = "0x0";
         tx.data = encodeErc20Transfer(recipient, units);
@@ -707,6 +882,13 @@
         var recipient = this.recipient;
         if (!recipient) throw widgetError("missing_recipient", "No recipient address is configured.");
         if (!isAddress(recipient)) throw widgetError("invalid_recipient", "Recipient must be a 0x address with 40 hex characters.");
+        if (this.token === "CUSTOM") {
+          if (!isAddress(this.tokenContract)) throw widgetError("invalid_custom_token", "Custom ERC-20 contract address must be 0x followed by 40 hex characters.");
+          var craw = this.getAttribute("custom-token-decimals");
+          if (craw !== null && String(craw).trim() !== "" && !/^(?:[0-9]|1[0-8])$/.test(String(craw).trim())) {
+            throw widgetError("invalid_custom_decimals", "Custom ERC-20 decimals must be a whole number from 0 to 18.");
+          }
+        }
         toBaseUnits(this._els.amount.value, this.decimals);
 
         if (!this._account) {
