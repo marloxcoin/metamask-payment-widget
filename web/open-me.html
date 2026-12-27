@@ -1302,6 +1302,66 @@
           title="thirdweb Swap Widget"
           loading="lazy"
         ></iframe>
+
+      <section id="swapped-web3auth" aria-labelledby="swa-title" style="margin-top:22px;padding:16px;border:1px solid #d6d3d1;border-radius:14px;background:#fff;color:#1c1917;">
+        <h2 id="swa-title" style="margin:0 0 8px;">Swapped.com + Web3Auth</h2>
+        <p style="margin:0 0 12px;">Connection settings stay in this browser only. No client ID, API key, or signature is stored in the repository. Swapped.com may require a server-side URL signature for a live order; this page never stores a signing secret.</p>
+
+        <h3 style="margin:12px 0 6px;">Web3Auth connection settings</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+          <label>Web3Auth client ID
+            <input id="swa-client-id" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Web3Auth client ID" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+          </label>
+          <label>Network
+            <select id="swa-network" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+              <option value="sapphire_mainnet">sapphire_mainnet</option>
+              <option value="sapphire_devnet">sapphire_devnet</option>
+            </select>
+          </label>
+          <label>Chain
+            <select id="swa-chain" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+              <option value="0x2105">Base Mainnet 0x2105</option>
+              <option value="0x1">Ethereum 0x1</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+          <button type="button" id="swa-save-auth">Save Web3Auth settings</button>
+          <button type="button" id="swa-clear-auth">Clear Web3Auth settings</button>
+          <button type="button" id="swa-copy-snippet">Copy config snippet</button>
+        </div>
+        <p id="swa-auth-status" role="status" aria-live="polite">Web3Auth settings not saved yet.</p>
+        <pre id="swa-snippet" style="white-space:pre-wrap;word-break:break-word;background:#fafaf9;border:1px solid #e7e5e4;border-radius:8px;padding:10px;"></pre>
+
+        <h3 style="margin:16px 0 6px;">Swapped.com Onramp / Swap Widget</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+          <label>Swapped.com API key
+            <input id="swa-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="pk_live_… or pk_sandbox_…" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+          </label>
+          <label>currencyCode
+            <input id="swa-currency" type="text" spellcheck="false" autocomplete="off" value="USDC_BASE" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+          </label>
+          <label>walletAddress
+            <input id="swa-wallet" type="text" spellcheck="false" autocomplete="off" value="0x796eD02C4476046371A31E89A07B6366FdC1F4CE" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+          </label>
+          <label>baseCurrencyAmount
+            <input id="swa-amount" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="Optional fiat amount" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+          </label>
+          <label>baseCurrencyCode
+            <input id="swa-fiat" type="text" spellcheck="false" autocomplete="off" value="USD" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+          <button type="button" id="swa-save-widget">Save widget settings</button>
+          <button type="button" id="swa-open">Open Swapped.com Widget</button>
+          <button type="button" id="swa-embed">Embed Swapped.com Widget</button>
+          <button type="button" id="swa-hide">Hide embed</button>
+        </div>
+        <p id="swa-widget-status" role="status" aria-live="polite"></p>
+        <p style="margin:6px 0;"><a id="swa-link" href="https://widget.swapped.com" target="_blank" rel="noopener noreferrer">widget.swapped.com</a></p>
+        <iframe id="swa-frame" title="Swapped.com widget" hidden style="width:100%;height:720px;border:0;border-radius:12px;background:#fff;margin-top:8px;" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </section>
+
       </div>
     </section>
 
@@ -3073,5 +3133,945 @@
       setInterval(function () { if (!document.hidden) load(); }, 120000);
     })();
   </script>
+
+  <section id="mempool-enterprise-suite" aria-labelledby="mes-title" style="max-width:1100px;margin:28px auto;padding:18px 16px;border:1px solid #d6d3d1;border-radius:14px;background:#fff;color:#1c1917;font:15px/1.45 system-ui,sans-serif;">
+    <h2 id="mes-title" style="margin:0 0 8px;">Mempool Enterprise API &amp; WebSocket</h2>
+    <p style="margin:0 0 12px;">Public Mempool.space REST and WebSocket work without a subscription. Paid Mempool Enterprise plans add higher limits, a co-branded host, Electrum RPC, Accelerator Pro API access, SLA, and dedicated servers. This panel can point REST and WebSocket at <code>mempool.space</code> or at a custom Enterprise / self-hosted host.</p>
+    <div id="mes-tabs" style="display:grid;gap:8px;margin-bottom:14px;"></div>
+    <label for="mes-host" style="display:block;font-weight:600;">Custom Mempool / Enterprise Host</label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+      <input id="mes-host" type="text" spellcheck="false" autocomplete="off" placeholder="mempool.space" value="mempool.space" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid #d6d3d1;border-radius:8px;">
+      <button type="button" id="mes-host-save">Save host</button>
+      <button type="button" id="mes-host-reset">Reset to mempool.space</button>
+      <button type="button" id="mes-refresh">Refresh REST</button>
+    </div>
+    <p id="mes-derived" style="margin:8px 0;"></p>
+    <p id="mes-status" role="status" aria-live="polite"></p>
+    <div id="mes-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px;"></div>
+    <h3 style="margin:16px 0 6px;">Live WebSocket channels</h3>
+    <p id="mes-ws-status" role="status" aria-live="polite">Connecting…</p>
+    <div id="mes-ws-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;"></div>
+    <p id="mes-track-status" style="margin:8px 0;"></p>
+    <h3 style="margin:16px 0 6px;">Transaction lookup (<code>track-tx</code>)</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <input id="mes-txid" type="text" spellcheck="false" autocomplete="off" placeholder="txid" value="51fd9e99cd945433f355f1423d5f215c6d40b16b68df04603e3495e18a1c0231" style="flex:1;min-width:240px;padding:8px 10px;border:1px solid #d6d3d1;border-radius:8px;">
+      <button type="button" id="mes-tx-lookup">Look up tx</button>
+    </div>
+    <pre id="mes-tx-result" style="white-space:pre-wrap;word-break:break-word;background:#fafaf9;border:1px solid #e7e5e4;border-radius:8px;padding:10px;max-height:280px;overflow:auto;"></pre>
+  </section>
+
+  <section id="private-rw-editor" aria-labelledby="prw-title" style="max-width:1100px;margin:28px auto 40px;padding:18px 16px;border:1px solid #d6d3d1;border-radius:14px;background:#fff;color:#1c1917;font:15px/1.45 system-ui,sans-serif;">
+    <h2 id="prw-title" style="margin:0 0 8px;">Private Read &amp; Write Editor</h2>
+    <p style="margin:0 0 12px;">Browser-only workspace for watched Bitcoin addresses, transaction IDs, notes, and your own Etherscan API key. Nothing here is committed to git. Confirmed on-chain transactions cannot be edited; this editor only stores labels and notes locally, reads live chain data, and can broadcast a transaction you already signed.</p>
+
+    <h3 style="margin:12px 0 6px;">Private access lock</h3>
+    <p style="margin:0 0 8px;">Optional local passcode. The passcode is hashed in this browser with SHA-256 and stored only in <code>localStorage</code>. It hides this workspace on this device; it is not an account login.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <input id="prw-pass" type="password" autocomplete="new-password" placeholder="Passcode" style="min-width:180px;padding:8px 10px;border:1px solid #d6d3d1;border-radius:8px;">
+      <button type="button" id="prw-lock-set">Set passcode</button>
+      <button type="button" id="prw-unlock">Unlock</button>
+      <button type="button" id="prw-lock-now">Lock</button>
+      <button type="button" id="prw-lock-clear">Remove passcode</button>
+    </div>
+    <p id="prw-lock-status" role="status" aria-live="polite"></p>
+
+    <div id="prw-private">
+      <h3 style="margin:16px 0 6px;">Watchlist / transaction inspector</h3>
+      <div style="overflow:auto;">
+        <table id="prw-table" style="width:100%;border-collapse:collapse;">
+          <thead><tr><th align="left">Type</th><th align="left">Value</th><th align="left">Label</th><th align="left">Notes</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px;">
+        <label>Type
+          <select id="prw-kind"><option value="address">Bitcoin address</option><option value="tx">Transaction ID</option></select>
+        </label>
+        <label>Address or txid
+          <input id="prw-value" type="text" spellcheck="false" autocomplete="off" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+        </label>
+        <label>Label
+          <input id="prw-label" type="text" maxlength="80" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+        </label>
+        <label>Notes
+          <input id="prw-notes" type="text" maxlength="240" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:8px;">
+        </label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <button type="button" id="prw-add">Add / save item</button>
+        <button type="button" id="prw-clear-form">Clear form</button>
+        <button type="button" id="prw-export">Export workspace JSON</button>
+        <button type="button" id="prw-import">Import workspace JSON</button>
+        <input id="prw-import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p id="prw-watch-status" role="status" aria-live="polite"></p>
+      <pre id="prw-inspect" style="white-space:pre-wrap;word-break:break-word;background:#fafaf9;border:1px solid #e7e5e4;border-radius:8px;padding:10px;max-height:280px;overflow:auto;"></pre>
+
+      <h3 style="margin:16px 0 6px;">Etherscan API key (v2, Ethereum &amp; Base)</h3>
+      <p style="margin:0 0 8px;">Paste your own key from <a href="https://docs.etherscan.io/set-up-your-api-key" target="_blank" rel="noopener noreferrer">Etherscan API key setup</a>. It stays in this browser only. Base history uses <code>chainid=8453</code>; Ethereum uses <code>chainid=1</code>.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <input id="prw-etherscan-key" type="password" autocomplete="off" spellcheck="false" placeholder="Etherscan API key" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid #d6d3d1;border-radius:8px;">
+        <button type="button" id="prw-etherscan-save">Save key locally</button>
+        <button type="button" id="prw-etherscan-clear">Clear key</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <input id="prw-evm-address" type="text" spellcheck="false" autocomplete="off" value="0x796eD02C4476046371A31E89A07B6366FdC1F4CE" style="flex:1;min-width:240px;padding:8px 10px;border:1px solid #d6d3d1;border-radius:8px;">
+        <select id="prw-chain"><option value="8453">Base Mainnet (8453)</option><option value="1">Ethereum Mainnet (1)</option></select>
+        <button type="button" id="prw-etherscan-load">Load transactions</button>
+      </div>
+      <p id="prw-etherscan-status" role="status" aria-live="polite"></p>
+      <div id="prw-etherscan-results" style="overflow:auto;"></div>
+
+      <h3 style="margin:16px 0 6px;">Broadcast signed raw BTC transaction</h3>
+      <p style="margin:0 0 8px;">Submits a raw transaction hex that you already signed to <code>POST /api/tx</code> on the selected Mempool host. This does not edit a confirmed transaction and does not sign anything for you.</p>
+      <textarea id="prw-rawtx" rows="4" spellcheck="false" placeholder="Signed raw transaction hex" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d6d3d1;border-radius:8px;font-family:ui-monospace,monospace;"></textarea>
+      <div style="margin-top:8px;"><button type="button" id="prw-broadcast">Broadcast signed transaction</button></div>
+      <p id="prw-broadcast-status" role="status" aria-live="polite"></p>
+      <p class="hint">Swapped.com + Web3Auth settings are on the <a href="#swapped-web3auth">Swap tab</a>, stored only in this browser.</p>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    "use strict";
+    var HOST_KEY = "mempoolEnterpriseHost";
+    var BASE_KEYS = ["cbmm.mempoolApiBase", "mempoolApiBase"];
+    var WATCH_KEY = "privateRw.workspace";
+    var HASH_KEY = "privateRw.passHash";
+    var UNLOCK_KEY = "privateRw.unlocked";
+    var ETHERSCAN_KEY = "privateRw.etherscanKey";
+    var DEFAULT_HOST = "mempool.space";
+    var SEED = [
+      { kind: "tx", value: "51fd9e99cd945433f355f1423d5f215c6d40b16b68df04603e3495e18a1c0231", label: "OCEAN.XYZ (Print Crypto) coinbase tx", notes: "Seeded coinbase transaction. Labels and notes are local only." },
+      { kind: "address", value: "1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa", label: "Watched Bitcoin address", notes: "" },
+      { kind: "address", value: "1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM", label: "Watched Bitcoin address", notes: "" },
+      { kind: "address", value: "1MkCDCzHpBsYQivp8MxjY5AkTGG1f2baoe", label: "Luxor pool", notes: "" },
+      { kind: "address", value: "39bitUyBcUu3y3hRTtYprKbTp712t4ZWqK", label: "Luxor pool", notes: "" },
+      { kind: "address", value: "32BfKjhByDSxx3BM5vUkQ3NQq9csZR6nt6", label: "Luxor pool", notes: "" }
+    ];
+    var TABS = [
+      ["REST API", "Unmetered REST API, scale, reliability, industry-standard endpoints. Public REST is free with normal limits. Higher limits, API keys, and IP allowlists are paid Enterprise."],
+      ["Electrum RPC", "Enterprise-grade Electrum RPC, batch processing, global performance. Direct Electrum RPC is included on Gold and Platinum, not Silver."],
+      ["Websockets", "Monitor addresses at scale, low-latency pushes, fewer polls. Public WebSocket is free. Tracking thousands of addresses on one connection is a paid Gold/Platinum limit."],
+      ["Accelerator Pro", "Accelerate stuck transactions, prepaid balance, API automation. Enterprise Accelerator API access is a paid plan feature. Public accelerator stats are readable without a key."],
+      ["Mining Data", "Pool stats, difficulty and hashrate analytics, block audit. Public mining REST endpoints are free."],
+      ["Pricing", "Silver $1,499/month, Gold $2,999/month, Platinum $5,999/month. Yearly billing is BTC only and shown as 12 times the monthly price. Silver includes higher REST limits, co-branded subdomain, Accelerator Pro, and deprecated-feature access. Gold adds increased WebSocket limits, Electrum RPC, 99.99% SLA, and priority support. Platinum adds a dedicated server."]
+    ];
+
+    function $(id) { return document.getElementById(id); }
+    function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) {} }
+    function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+    function ssSet(k, v) { try { if (v === null) window.sessionStorage.removeItem(k); else window.sessionStorage.setItem(k, v); } catch (e) {} }
+    function text(el, value) { if (el) el.textContent = value; }
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+    function parseHost(input) {
+      var s = String(input || "").trim();
+      if (!s) s = DEFAULT_HOST;
+      if (/^wss?:\/\//i.test(s)) s = s.replace(/^ws/i, "http");
+      if (!/^https?:\/\//i.test(s)) s = "https://" + s;
+      var u = new URL(s);
+      if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("Host must be http or https.");
+      if (u.username || u.password || u.search || u.hash) throw new Error("Enter a host only, without credentials, query, or hash.");
+      var path = u.pathname.replace(/\/+$/, "");
+      path = path.replace(/\/api(?:\/v1)?$/i, "");
+      var root = u.origin + path;
+      return {
+        host: u.host + path,
+        apiBase: root + "/api",
+        restV1: root + "/api/v1",
+        ws: root.replace(/^http/i, "ws") + "/api/v1/ws"
+      };
+    }
+
+    var current = parseHost(lsGet(HOST_KEY) || DEFAULT_HOST);
+    var suiteWs = null;
+    var suiteWsTimer = null;
+    var addressSockets = [];
+    var editIndex = -1;
+    var workspace = loadWorkspace();
+
+    function loadWorkspace() {
+      try {
+        var raw = lsGet(WATCH_KEY);
+        if (!raw) return { items: SEED.map(cloneItem) };
+        var parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.items)) return { items: SEED.map(cloneItem) };
+        return { items: parsed.items.filter(validItem).map(cloneItem) };
+      } catch (e) {
+        return { items: SEED.map(cloneItem) };
+      }
+    }
+    function cloneItem(item) {
+      return { kind: item.kind === "tx" ? "tx" : "address", value: String(item.value || ""), label: String(item.label || ""), notes: String(item.notes || "") };
+    }
+    function validItem(item) {
+      return item && (item.kind === "tx" || item.kind === "address") && typeof item.value === "string" && item.value.length > 0;
+    }
+    function saveWorkspace() { lsSet(WATCH_KEY, JSON.stringify({ items: workspace.items })); }
+
+    function renderTabs() {
+      var box = $("mes-tabs");
+      if (!box) return;
+      box.innerHTML = TABS.map(function (tab) {
+        return '<div style="border:1px solid #e7e5e4;border-radius:10px;padding:8px 10px;"><strong>' + esc(tab[0]) + '</strong><div>' + esc(tab[1]) + "</div></div>";
+      }).join("");
+    }
+
+    function showDerived() {
+      text($("mes-derived"), "REST base: " + current.apiBase + "  ·  REST v1: " + current.restV1 + "/…  ·  WebSocket: " + current.ws);
+      if ($("mes-host")) $("mes-host").value = current.host;
+    }
+
+    function applyHostToExisting(apiBase) {
+      BASE_KEYS.forEach(function (k) {
+        if (apiBase === "https://mempool.space/api") lsSet(k, null);
+        else lsSet(k, apiBase);
+      });
+      var input = $("btc-api-base");
+      if (input) input.value = apiBase;
+      var save = $("btc-api-save");
+      if (save) save.click();
+    }
+
+    function statCard(label, value) {
+      return '<div style="border:1px solid #e7e5e4;border-radius:10px;padding:8px 10px;"><div style="font-size:12px;color:#57534e;">' + esc(label) + '</div><strong>' + esc(value) + "</strong></div>";
+    }
+
+    function fetchJson(url) {
+      return fetch(url, { cache: "no-store" }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      });
+    }
+
+    function loadRest() {
+      var base = current.apiBase;
+      text($("mes-status"), "Loading public REST from " + base + "…");
+      var jobs = {
+        fees: fetchJson(base + "/v1/fees/recommended"),
+        blocks: fetchJson(base + "/v1/fees/mempool-blocks"),
+        prices: fetchJson(base + "/v1/prices"),
+        lightning: fetchJson(base + "/v1/lightning/statistics/latest"),
+        pools: fetchJson(base + "/v1/mining/pools/1w"),
+        difficulty: fetchJson(base + "/v1/difficulty-adjustment"),
+        accelerator: fetchJson(base + "/v1/services/accelerator/accelerations/stats"),
+        chart: fetchJson(base + "/v1/statistics/2h")
+      };
+      var keys = Object.keys(jobs);
+      Promise.all(keys.map(function (k) {
+        return jobs[k].then(function (d) { return { k: k, ok: true, d: d }; }, function (e) { return { k: k, ok: false, e: e }; });
+      })).then(function (rows) {
+        var map = {};
+        rows.forEach(function (r) { map[r.k] = r; });
+        var cards = [];
+        if (map.fees.ok) {
+          var f = map.fees.d;
+          cards.push(statCard("Fastest fee", f.fastestFee + " sat/vB"));
+          cards.push(statCard("Half hour / hour", f.halfHourFee + " / " + f.hourFee + " sat/vB"));
+        } else cards.push(statCard("Recommended fees", "Unavailable"));
+        if (map.blocks.ok && Array.isArray(map.blocks.d)) cards.push(statCard("Projected mempool blocks", String(map.blocks.d.length)));
+        else cards.push(statCard("Projected mempool blocks", "Unavailable"));
+        if (map.prices.ok) cards.push(statCard("BTC/USD", "$" + Number(map.prices.d.USD).toLocaleString("en-US")));
+        else cards.push(statCard("BTC/USD", "Unavailable"));
+        if (map.lightning.ok && map.lightning.d && map.lightning.d.latest) {
+          var ln = map.lightning.d.latest;
+          cards.push(statCard("Lightning nodes", Number(ln.node_count).toLocaleString("en-US")));
+          cards.push(statCard("Lightning channels", Number(ln.channel_count).toLocaleString("en-US")));
+        } else cards.push(statCard("Lightning stats", "Unavailable"));
+        if (map.pools.ok && map.pools.d && Array.isArray(map.pools.d.pools)) {
+          var lux = map.pools.d.pools.filter(function (p) { return String(p.slug || p.name || "").toLowerCase().indexOf("luxor") !== -1; })[0];
+          cards.push(statCard("Mining pools (1w)", String(map.pools.d.pools.length)));
+          cards.push(statCard("Luxor rank (1w)", lux ? ("#" + lux.rank) : "Not listed"));
+        } else cards.push(statCard("Mining pools", "Unavailable"));
+        if (map.difficulty.ok) {
+          var da = map.difficulty.d;
+          cards.push(statCard("Difficulty progress", Number(da.progressPercent).toFixed(2) + "%"));
+          cards.push(statCard("Estimated retarget", (Number(da.difficultyChange) >= 0 ? "+" : "") + Number(da.difficultyChange).toFixed(2) + "%"));
+        } else cards.push(statCard("Difficulty adjustment", "Unavailable"));
+        if (map.chart && map.chart.ok && Array.isArray(map.chart.d) && map.chart.d.length) {
+          var latest = map.chart.d[0];
+          wsView.chart = map.chart.d.length + " samples, latest " + Number(latest.count || 0).toLocaleString("en-US") + " txs";
+          paintWs();
+          cards.push(statCard("Live 2h chart", wsView.chart));
+        } else cards.push(statCard("Live 2h chart", "Waiting for update"));
+        if (map.accelerator.ok) {
+          var ac = map.accelerator.d;
+          cards.push(statCard("Accelerator completed", Number(ac.totalCompleted || 0).toLocaleString("en-US")));
+          cards.push(statCard("Accelerator requested", Number(ac.totalRequested || 0).toLocaleString("en-US")));
+        } else cards.push(statCard("Accelerator public stats", "Unavailable"));
+        if ($("mes-stats")) $("mes-stats").innerHTML = cards.join("");
+        var failed = rows.filter(function (r) { return !r.ok; }).length;
+        text($("mes-status"), failed ? ("REST loaded with " + failed + " unavailable endpoint(s).") : "Public REST endpoints loaded.");
+      });
+    }
+
+    function setWsGrid(pairs) {
+      var box = $("mes-ws-grid");
+      if (!box) return;
+      box.innerHTML = pairs.map(function (p) { return statCard(p[0], p[1]); }).join("");
+    }
+    var wsView = { blocks: "—", mempoolBlocks: "—", stats: "—", chart: "—", rbf: "—", addresses: "—" };
+
+    function paintWs() {
+      setWsGrid([
+        ["blocks", wsView.blocks],
+        ["mempool-blocks", wsView.mempoolBlocks],
+        ["stats", wsView.stats],
+        ["live-2h-chart", wsView.chart],
+        ["track-rbf-summary", wsView.rbf],
+        ["address tracking", wsView.addresses]
+      ]);
+    }
+
+    function closeAddressSockets() {
+      addressSockets.forEach(function (s) { try { s.close(); } catch (e) {} });
+      addressSockets = [];
+    }
+
+    function watchedAddresses() {
+      var out = [];
+      workspace.items.forEach(function (item) {
+        if (item.kind === "address" && out.indexOf(item.value) === -1) out.push(item.value);
+      });
+      ["1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa", "1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM", "1MkCDCzHpBsYQivp8MxjY5AkTGG1f2baoe", "39bitUyBcUu3y3hRTtYprKbTp712t4ZWqK", "32BfKjhByDSxx3BM5vUkQ3NQq9csZR6nt6"].forEach(function (a) {
+        if (out.indexOf(a) === -1) out.push(a);
+      });
+      return out.slice(0, 12);
+    }
+
+    function trackOnePerSocket(addresses) {
+      closeAddressSockets();
+      var live = 0;
+      addresses.forEach(function (addr) {
+        var sock;
+        try { sock = new WebSocket(current.ws); } catch (e) { return; }
+        addressSockets.push(sock);
+        sock.onopen = function () {
+          try { sock.send(JSON.stringify({ "track-address": addr })); } catch (e) {}
+          live++;
+          wsView.addresses = "Tracking " + live + " address(es) with one public connection each";
+          paintWs();
+          text($("mes-track-status"), "Public track-addresses allows one address per connection, so each watched address uses its own socket: " + addresses.join(", "));
+        };
+        sock.onmessage = function (ev) {
+          var msg;
+          try { msg = JSON.parse(ev.data); } catch (e) { return; }
+          if (msg["address-transactions"] || msg["block-transactions"] || msg["address-removed-transactions"]) {
+            text($("mes-track-status"), "Live address update for " + addr + " at " + new Date().toLocaleTimeString() + ".");
+          }
+        };
+      });
+    }
+
+    function handleSuiteMessage(msg) {
+      if (!msg || typeof msg !== "object") return;
+      if (Array.isArray(msg.blocks) && msg.blocks.length) {
+        var best = msg.blocks[0];
+        msg.blocks.forEach(function (b) { if (b && Number(b.height) > Number(best.height)) best = b; });
+        wsView.blocks = "Height " + best.height;
+      } else if (msg.block && msg.block.height !== undefined) {
+        wsView.blocks = "Height " + msg.block.height;
+      }
+      if (Array.isArray(msg["mempool-blocks"])) wsView.mempoolBlocks = msg["mempool-blocks"].length + " projected";
+      if (msg.mempoolInfo || msg.fees || msg.da) {
+        var bits = [];
+        if (msg.mempoolInfo && msg.mempoolInfo.size !== undefined) bits.push(msg.mempoolInfo.size + " txs");
+        if (msg.fees && msg.fees.fastestFee !== undefined) bits.push("fastest " + msg.fees.fastestFee + " sat/vB");
+        if (msg.da && msg.da.progressPercent !== undefined) bits.push("difficulty " + Number(msg.da.progressPercent).toFixed(1) + "%");
+        if (bits.length) wsView.stats = bits.join(" · ");
+      }
+      if (msg["live-2h-chart"]) {
+        var c = msg["live-2h-chart"];
+        if (Array.isArray(c)) wsView.chart = c.length + " points";
+        else if (c && typeof c === "object") {
+          var added = Array.isArray(c.added) ? c.added.length : null;
+          var removed = Array.isArray(c.removed) ? c.removed.length : null;
+          wsView.chart = added !== null || removed !== null ? ("added " + (added || 0) + ", removed " + (removed || 0)) : Object.keys(c).slice(0, 4).join(", ");
+        } else wsView.chart = "Received";
+      }
+      if (msg.rbfLatestSummary) {
+        wsView.rbf = Array.isArray(msg.rbfLatestSummary) ? (msg.rbfLatestSummary.length + " replacements") : "Received";
+      }
+      if (msg["track-addresses-error"]) {
+        trackOnePerSocket(watchedAddresses());
+      }
+      if (msg.tx) {
+        var tx = msg.tx;
+        text($("mes-tx-result"), "track-tx " + (tx.txid || "") + "\nconfirmed: " + !!(tx.status && tx.status.confirmed) + (tx.status && tx.status.block_height ? ("\nblock: " + tx.status.block_height) : ""));
+      }
+      paintWs();
+    }
+
+    function connectSuiteWs() {
+      if (suiteWsTimer) { clearTimeout(suiteWsTimer); suiteWsTimer = null; }
+      if (suiteWs) { try { suiteWs.close(); } catch (e) {} suiteWs = null; }
+      closeAddressSockets();
+      if (typeof WebSocket !== "function") {
+        text($("mes-ws-status"), "WebSocket is not available in this browser. REST still works.");
+        return;
+      }
+      var sock;
+      try { sock = new WebSocket(current.ws); } catch (e) {
+        text($("mes-ws-status"), "Could not open " + current.ws);
+        return;
+      }
+      suiteWs = sock;
+      text($("mes-ws-status"), "Connecting to " + current.ws);
+      sock.onopen = function () {
+        if (suiteWs !== sock) return;
+        text($("mes-ws-status"), "WebSocket live: " + current.ws);
+        try {
+          sock.send(JSON.stringify({ action: "want", data: ["blocks", "stats", "mempool-blocks", "live-2h-chart"] }));
+          sock.send(JSON.stringify({ "track-rbf-summary": true }));
+          sock.send(JSON.stringify({ "track-addresses": watchedAddresses() }));
+        } catch (e) {}
+        trackOnePerSocket(watchedAddresses());
+        if (wsView.addresses === "—" || wsView.addresses === "track-addresses requested") {
+          wsView.addresses = "track-addresses requested";
+        }
+        paintWs();
+      };
+      sock.onmessage = function (ev) {
+        if (suiteWs !== sock || typeof ev.data !== "string") return;
+        var msg;
+        try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        handleSuiteMessage(msg);
+      };
+      sock.onclose = function () {
+        if (suiteWs !== sock) return;
+        suiteWs = null;
+        text($("mes-ws-status"), "WebSocket disconnected. Reconnecting…");
+        suiteWsTimer = setTimeout(connectSuiteWs, 4000);
+      };
+    }
+
+    function lookupTx(txid) {
+      txid = String(txid || "").trim();
+      if (!/^[a-fA-F0-9]{64}$/.test(txid)) {
+        text($("mes-tx-result"), "Enter a 64-character transaction ID.");
+        return Promise.resolve(null);
+      }
+      if (suiteWs && suiteWs.readyState === 1) {
+        try { suiteWs.send(JSON.stringify({ "track-tx": txid })); } catch (e) {}
+      }
+      return fetch(current.apiBase + "/tx/" + encodeURIComponent(txid), { cache: "no-store" }).then(function (res) {
+        return res.text().then(function (body) {
+          if (!res.ok) throw new Error(body || ("HTTP " + res.status));
+          return JSON.parse(body);
+        });
+      }).then(function (tx) {
+        var coinbase = tx.vin && tx.vin[0] && tx.vin[0].is_coinbase;
+        var lines = [
+          "txid: " + tx.txid,
+          "confirmed: " + !!(tx.status && tx.status.confirmed),
+          "block height: " + (tx.status && tx.status.block_height ? tx.status.block_height : "unconfirmed"),
+          "coinbase: " + !!coinbase,
+          "fee: " + (tx.fee != null ? tx.fee + " sats" : "—"),
+          "size / weight: " + tx.size + " / " + tx.weight
+        ];
+        text($("mes-tx-result"), lines.join("\n"));
+        return tx;
+      }, function (err) {
+        text($("mes-tx-result"), "Lookup failed: " + (err && err.message ? err.message : err));
+        return null;
+      });
+    }
+
+    function saveHost(value, syncExisting) {
+      try { current = parseHost(value); }
+      catch (e) { text($("mes-status"), e.message || String(e)); return; }
+      lsSet(HOST_KEY, current.host === DEFAULT_HOST ? null : current.host);
+      showDerived();
+      if (syncExisting) applyHostToExisting(current.apiBase);
+      loadRest();
+      connectSuiteWs();
+    }
+
+    function renderWatchlist() {
+      var tbody = document.querySelector("#prw-table tbody");
+      if (!tbody) return;
+      tbody.innerHTML = workspace.items.map(function (item, i) {
+        return "<tr>" +
+          "<td>" + esc(item.kind === "tx" ? "Transaction" : "Address") + "</td>" +
+          '<td style="word-break:break-all;"><code>' + esc(item.value) + "</code></td>" +
+          "<td>" + esc(item.label) + "</td>" +
+          "<td>" + esc(item.notes) + "</td>" +
+          '<td style="white-space:nowrap;">' +
+            '<button type="button" data-prw="inspect" data-i="' + i + '">Inspect</button> ' +
+            '<button type="button" data-prw="edit" data-i="' + i + '">Edit</button> ' +
+            '<button type="button" data-prw="delete" data-i="' + i + '">Delete</button>' +
+          "</td></tr>";
+      }).join("");
+    }
+
+    function inspectItem(item) {
+      if (!item) return;
+      if (item.kind === "tx") {
+        text($("prw-inspect"), "Loading " + item.value + "…");
+        fetch(current.apiBase + "/tx/" + encodeURIComponent(item.value), { cache: "no-store" }).then(function (res) {
+          return res.text().then(function (body) {
+            if (!res.ok) throw new Error(body || ("HTTP " + res.status));
+            return JSON.parse(body);
+          });
+        }).then(function (tx) {
+          var outs = (tx.vout || []).slice(0, 6).map(function (o) {
+            return (o.scriptpubkey_address || o.scriptpubkey_type || "output") + "  " + (o.value != null ? o.value + " sats" : "");
+          });
+          text($("prw-inspect"), [
+            "Label: " + (item.label || ""),
+            "Notes: " + (item.notes || ""),
+            "txid: " + tx.txid,
+            "confirmed: " + !!(tx.status && tx.status.confirmed),
+            "block: " + (tx.status && tx.status.block_height ? tx.status.block_height : "unconfirmed"),
+            "fee: " + (tx.fee != null ? tx.fee + " sats" : "—"),
+            "outputs:"
+          ].concat(outs).join("\n"));
+        }, function (err) {
+          text($("prw-inspect"), "Inspect failed: " + (err && err.message ? err.message : err));
+        });
+        return;
+      }
+      text($("prw-inspect"), "Loading " + item.value + "…");
+      fetch(current.apiBase + "/address/" + encodeURIComponent(item.value), { cache: "no-store" }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }).then(function (d) {
+        var cs = d.chain_stats || {};
+        var ms = d.mempool_stats || {};
+        var bal = (Number(cs.funded_txo_sum || 0) - Number(cs.spent_txo_sum || 0));
+        text($("prw-inspect"), [
+          "Label: " + (item.label || ""),
+          "Notes: " + (item.notes || ""),
+          "address: " + item.value,
+          "confirmed balance: " + (bal / 1e8).toFixed(8) + " BTC",
+          "confirmed txs: " + (cs.tx_count != null ? cs.tx_count : "—"),
+          "unconfirmed txs: " + (ms.tx_count != null ? ms.tx_count : "—")
+        ].join("\n"));
+      }, function (err) {
+        text($("prw-inspect"), "Inspect failed: " + (err && err.message ? err.message : err));
+      });
+    }
+
+    function isLocked() {
+      return !!lsGet(HASH_KEY) && ssGet(UNLOCK_KEY) !== "1";
+    }
+    function applyLock() {
+      var locked = isLocked();
+      var box = $("prw-private");
+      if (box) box.hidden = locked;
+      if (locked) text($("prw-lock-status"), "Private workspace is locked. Enter the passcode and choose Unlock.");
+      else if (lsGet(HASH_KEY)) text($("prw-lock-status"), "Private workspace is unlocked for this browser tab session.");
+      else text($("prw-lock-status"), "No passcode is set. The private workspace is visible on this browser.");
+      var keyField = $("prw-etherscan-key");
+      if (keyField && !locked) keyField.value = lsGet(ETHERSCAN_KEY) || "";
+    }
+
+    function sha256Hex(value) {
+      if (!window.crypto || !window.crypto.subtle) return Promise.reject(new Error("Web Crypto is unavailable in this browser."));
+      var data = new TextEncoder().encode(value);
+      return window.crypto.subtle.digest("SHA-256", data).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      });
+    }
+
+    function bind() {
+      renderTabs();
+      showDerived();
+      paintWs();
+      renderWatchlist();
+      applyLock();
+
+      $("mes-host-save").addEventListener("click", function () { saveHost($("mes-host").value, true); });
+      $("mes-host-reset").addEventListener("click", function () { saveHost(DEFAULT_HOST, true); });
+      $("mes-refresh").addEventListener("click", loadRest);
+      $("mes-tx-lookup").addEventListener("click", function () { lookupTx($("mes-txid").value); });
+
+      $("prw-lock-set").addEventListener("click", function () {
+        var pass = $("prw-pass").value;
+        if (!pass) { text($("prw-lock-status"), "Enter a passcode to set the lock."); return; }
+        sha256Hex(pass).then(function (hex) {
+          lsSet(HASH_KEY, hex);
+          ssSet(UNLOCK_KEY, "1");
+          $("prw-pass").value = "";
+          applyLock();
+          text($("prw-lock-status"), "Passcode saved as a SHA-256 hash in this browser only.");
+        }, function (err) { text($("prw-lock-status"), err.message || String(err)); });
+      });
+      $("prw-unlock").addEventListener("click", function () {
+        var stored = lsGet(HASH_KEY);
+        if (!stored) { applyLock(); return; }
+        sha256Hex($("prw-pass").value).then(function (hex) {
+          if (hex === stored) {
+            ssSet(UNLOCK_KEY, "1");
+            $("prw-pass").value = "";
+            applyLock();
+          } else text($("prw-lock-status"), "Passcode did not match.");
+        }, function (err) { text($("prw-lock-status"), err.message || String(err)); });
+      });
+      $("prw-lock-now").addEventListener("click", function () {
+        ssSet(UNLOCK_KEY, null);
+        applyLock();
+      });
+      $("prw-lock-clear").addEventListener("click", function () {
+        var stored = lsGet(HASH_KEY);
+        if (!stored) { applyLock(); return; }
+        var finish = function () {
+          lsSet(HASH_KEY, null);
+          ssSet(UNLOCK_KEY, null);
+          $("prw-pass").value = "";
+          applyLock();
+          text($("prw-lock-status"), "Passcode removed.");
+        };
+        if (ssGet(UNLOCK_KEY) === "1") { finish(); return; }
+        sha256Hex($("prw-pass").value).then(function (hex) {
+          if (hex === stored) finish();
+          else text($("prw-lock-status"), "Unlock with the current passcode before removing it.");
+        });
+      });
+
+      document.querySelector("#prw-table").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-prw]");
+        if (!btn) return;
+        var i = Number(btn.getAttribute("data-i"));
+        var item = workspace.items[i];
+        if (!item) return;
+        var action = btn.getAttribute("data-prw");
+        if (action === "inspect") inspectItem(item);
+        if (action === "delete") {
+          workspace.items.splice(i, 1);
+          saveWorkspace();
+          renderWatchlist();
+          text($("prw-watch-status"), "Deleted local watchlist item.");
+        }
+        if (action === "edit") {
+          editIndex = i;
+          $("prw-kind").value = item.kind;
+          $("prw-value").value = item.value;
+          $("prw-label").value = item.label;
+          $("prw-notes").value = item.notes;
+          text($("prw-watch-status"), "Editing item " + (i + 1) + ". Save to update its label, notes, or value.");
+        }
+      });
+
+      $("prw-add").addEventListener("click", function () {
+        var kind = $("prw-kind").value === "tx" ? "tx" : "address";
+        var value = $("prw-value").value.trim();
+        if (!value) { text($("prw-watch-status"), "Enter an address or transaction ID."); return; }
+        if (kind === "tx" && !/^[a-fA-F0-9]{64}$/.test(value)) { text($("prw-watch-status"), "Transaction IDs must be 64 hex characters."); return; }
+        if (kind === "address" && !/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{20,90}$/.test(value)) { text($("prw-watch-status"), "Enter a Bitcoin address."); return; }
+        var item = { kind: kind, value: value, label: $("prw-label").value.trim(), notes: $("prw-notes").value.trim() };
+        if (editIndex >= 0 && workspace.items[editIndex]) workspace.items[editIndex] = item;
+        else workspace.items.push(item);
+        editIndex = -1;
+        saveWorkspace();
+        renderWatchlist();
+        text($("prw-watch-status"), "Watchlist saved in this browser.");
+      });
+      $("prw-clear-form").addEventListener("click", function () {
+        editIndex = -1;
+        $("prw-value").value = "";
+        $("prw-label").value = "";
+        $("prw-notes").value = "";
+      });
+      $("prw-export").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify({ items: workspace.items }, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "private-workspace.json";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        text($("prw-watch-status"), "Exported watchlist JSON. API keys and passcodes are not included.");
+      });
+      $("prw-import").addEventListener("click", function () { $("prw-import-file").click(); });
+      $("prw-import-file").addEventListener("change", function () {
+        var file = $("prw-import-file").files && $("prw-import-file").files[0];
+        if (!file) return;
+        file.text().then(function (raw) {
+          var parsed = JSON.parse(raw);
+          var items = Array.isArray(parsed) ? parsed : parsed.items;
+          if (!Array.isArray(items)) throw new Error("JSON must contain an items array.");
+          workspace.items = items.filter(validItem).map(cloneItem);
+          saveWorkspace();
+          renderWatchlist();
+          text($("prw-watch-status"), "Imported " + workspace.items.length + " item(s).");
+        }, function () {
+          text($("prw-watch-status"), "Could not read that file.");
+        }).catch(function (err) {
+          text($("prw-watch-status"), "Import failed: " + (err && err.message ? err.message : err));
+        });
+        $("prw-import-file").value = "";
+      });
+
+      $("prw-etherscan-save").addEventListener("click", function () {
+        var key = $("prw-etherscan-key").value.trim();
+        if (!key) { text($("prw-etherscan-status"), "Enter your Etherscan API key first."); return; }
+        lsSet(ETHERSCAN_KEY, key);
+        text($("prw-etherscan-status"), "Etherscan API key saved in this browser only.");
+      });
+      $("prw-etherscan-clear").addEventListener("click", function () {
+        lsSet(ETHERSCAN_KEY, null);
+        $("prw-etherscan-key").value = "";
+        text($("prw-etherscan-status"), "Etherscan API key cleared.");
+      });
+      $("prw-etherscan-load").addEventListener("click", function () {
+        var key = ($("prw-etherscan-key").value || lsGet(ETHERSCAN_KEY) || "").trim();
+        var address = $("prw-evm-address").value.trim();
+        var chain = $("prw-chain").value === "1" ? "1" : "8453";
+        if (!/^0x[a-fA-F0-9]{40}$/.test(address)) { text($("prw-etherscan-status"), "Enter a 0x EVM address."); return; }
+        if (!key) { text($("prw-etherscan-status"), "Add your Etherscan API key to load transactions."); return; }
+        text($("prw-etherscan-status"), "Loading Etherscan v2 transactions…");
+        function url(action) {
+          return "https://api.etherscan.io/v2/api?chainid=" + chain + "&module=account&action=" + action + "&address=" + encodeURIComponent(address) + "&page=1&offset=20&sort=desc&apikey=" + encodeURIComponent(key);
+        }
+        Promise.all([
+          fetch(url("txlist")).then(function (r) { return r.json(); }),
+          fetch(url("tokentx")).then(function (r) { return r.json(); })
+        ]).then(function (pair) {
+          function rows(payload, kind) {
+            if (!payload || !Array.isArray(payload.result)) {
+              var msg = payload && (payload.result || payload.message) ? String(payload.result || payload.message) : "Unexpected response";
+              return "<p>" + esc(kind + ": " + msg) + "</p>";
+            }
+            if (!payload.result.length) return "<p>" + esc(kind + ": no transactions returned.") + "</p>";
+            return "<h4>" + esc(kind) + "</h4><table style='width:100%;border-collapse:collapse;'><thead><tr><th align='left'>Hash</th><th align='left'>From</th><th align='left'>To</th><th align='left'>Value</th></tr></thead><tbody>" +
+              payload.result.map(function (tx) {
+                var value = kind.indexOf("token") !== -1 || kind.indexOf("ERC-20") !== -1 ? ((tx.value || "") + " " + (tx.tokenSymbol || "")) : tx.value;
+                return "<tr><td style='word-break:break-all;'>" + esc(tx.hash) + "</td><td style='word-break:break-all;'>" + esc(tx.from) + "</td><td style='word-break:break-all;'>" + esc(tx.to) + "</td><td>" + esc(value) + "</td></tr>";
+              }).join("") + "</tbody></table>";
+          }
+          $("prw-etherscan-results").innerHTML = rows(pair[0], "Normal transactions") + rows(pair[1], "ERC-20 token transactions");
+          text($("prw-etherscan-status"), "Etherscan response loaded for chain " + chain + ".");
+        }, function (err) {
+          text($("prw-etherscan-status"), "Etherscan request failed: " + (err && err.message ? err.message : err));
+        });
+      });
+
+      $("prw-broadcast").addEventListener("click", function () {
+        var hex = $("prw-rawtx").value.replace(/\s+/g, "");
+        if (!/^[a-fA-F0-9]+$/.test(hex) || hex.length < 20 || hex.length % 2 !== 0) {
+          text($("prw-broadcast-status"), "Paste an even-length signed raw transaction hex.");
+          return;
+        }
+        text($("prw-broadcast-status"), "Broadcasting to " + current.apiBase + "/tx …");
+        fetch(current.apiBase + "/tx", { method: "POST", headers: { "Content-Type": "text/plain" }, body: hex }).then(function (res) {
+          return res.text().then(function (body) {
+            if (!res.ok) throw new Error(body || ("HTTP " + res.status));
+            text($("prw-broadcast-status"), "Broadcast accepted. txid: " + body.trim());
+          });
+        }, function (err) {
+          text($("prw-broadcast-status"), "Broadcast failed: " + (err && err.message ? err.message : err));
+        }).catch(function (err) {
+          text($("prw-broadcast-status"), "Broadcast failed: " + (err && err.message ? err.message : err));
+        });
+      });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { bind(); loadRest(); connectSuiteWs(); lookupTx($("mes-txid").value); });
+    else { bind(); loadRest(); connectSuiteWs(); lookupTx($("mes-txid").value); }
+  })();
+  </script>
+
+
+  <script>
+  (function () {
+    "use strict";
+    var AUTH_KEY = "swappedWeb3Auth.settings";
+    var WIDGET_KEY = "swappedWidget.settings";
+    var DEFAULT_WALLET = "0x796eD02C4476046371A31E89A07B6366FdC1F4CE";
+    function $(id) { return document.getElementById(id); }
+    function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) {} }
+    function readJson(k) { try { return JSON.parse(lsGet(k) || "null"); } catch (e) { return null; } }
+
+    function connectedWallet() {
+      try {
+        var eth = window.ethereum;
+        if (eth && Array.isArray(eth.selectedAddress) === false && typeof eth.selectedAddress === "string" && /^0x[a-fA-F0-9]{40}$/.test(eth.selectedAddress)) {
+          return eth.selectedAddress;
+        }
+      } catch (e) {}
+      return DEFAULT_WALLET;
+    }
+
+    function snippet() {
+      var clientId = ($("swa-client-id").value || "").trim();
+      var network = $("swa-network").value;
+      var chain = $("swa-chain").value;
+      var chainId = chain === "0x1" ? "0x1" : "0x2105";
+      var rpc = chainId === "0x1" ? "https://ethereum-rpc.publicnode.com" : "https://mainnet.base.org";
+      var name = chainId === "0x1" ? "Ethereum Mainnet" : "Base Mainnet";
+      return [
+        "import { Web3Auth } from \"@web3auth/modal\";",
+        "",
+        "const web3auth = new Web3Auth({",
+        "  clientId: " + JSON.stringify(clientId || "<YOUR_WEB3AUTH_CLIENT_ID>") + ",",
+        "  web3AuthNetwork: " + JSON.stringify(network) + ",",
+        "  chainConfig: {",
+        "    chainNamespace: \"eip155\",",
+        "    chainId: " + JSON.stringify(chainId) + ",",
+        "    rpcTarget: " + JSON.stringify(rpc) + ",",
+        "    displayName: " + JSON.stringify(name) + ",",
+        "    ticker: \"ETH\",",
+        "    tickerName: \"Ethereum\"",
+        "  }",
+        "});",
+        "",
+        "// Swapped.com widget (browser settings only; signature, if required, is created on your server)",
+        "// https://widget.swapped.com/?apiKey=<YOUR_SWAPPED_PUBLISHABLE_KEY>&currencyCode=USDC_BASE&walletAddress=" + DEFAULT_WALLET
+      ].join("\n");
+    }
+
+    function refreshSnippet() {
+      if ($("swa-snippet")) $("swa-snippet").textContent = snippet();
+    }
+
+    function authStatus() {
+      var saved = readJson(AUTH_KEY);
+      var clientId = ($("swa-client-id").value || "").trim();
+      if (!clientId && !(saved && saved.clientId)) {
+        $("swa-auth-status").textContent = "Web3Auth is not configured. Add your client ID to save connection settings in this browser.";
+        return;
+      }
+      $("swa-auth-status").textContent = "Web3Auth settings saved locally: network " + $("swa-network").value + ", chain " + ($("swa-chain").value === "0x1" ? "Ethereum 0x1" : "Base Mainnet 0x2105") + ". Client ID stays in this browser only.";
+    }
+
+    function widgetUrl() {
+      var apiKey = ($("swa-api-key").value || "").trim();
+      var currency = ($("swa-currency").value || "USDC_BASE").trim() || "USDC_BASE";
+      var wallet = ($("swa-wallet").value || "").trim() || connectedWallet();
+      var amount = ($("swa-amount").value || "").trim();
+      var fiat = ($("swa-fiat").value || "USD").trim() || "USD";
+      var url = new URL("https://widget.swapped.com/");
+      if (apiKey) url.searchParams.set("apiKey", apiKey);
+      url.searchParams.set("currencyCode", currency);
+      url.searchParams.set("walletAddress", wallet);
+      if (amount) {
+        url.searchParams.set("baseCurrencyAmount", amount);
+        url.searchParams.set("baseCurrencyCode", fiat);
+      }
+      return url.toString();
+    }
+
+    function showWidgetUrl() {
+      var url = widgetUrl();
+      var link = $("swa-link");
+      if (link) link.href = url;
+      return url;
+    }
+
+    function saveWidget() {
+      lsSet(WIDGET_KEY, JSON.stringify({
+        apiKey: ($("swa-api-key").value || "").trim(),
+        currencyCode: ($("swa-currency").value || "USDC_BASE").trim() || "USDC_BASE",
+        walletAddress: ($("swa-wallet").value || "").trim() || DEFAULT_WALLET,
+        baseCurrencyAmount: ($("swa-amount").value || "").trim(),
+        baseCurrencyCode: ($("swa-fiat").value || "USD").trim() || "USD"
+      }));
+    }
+
+    function restore() {
+      var auth = readJson(AUTH_KEY);
+      if (auth) {
+        if (auth.clientId) $("swa-client-id").value = auth.clientId;
+        if (auth.network === "sapphire_devnet" || auth.network === "sapphire_mainnet") $("swa-network").value = auth.network;
+        if (auth.chain === "0x1" || auth.chain === "0x2105") $("swa-chain").value = auth.chain;
+      }
+      var widget = readJson(WIDGET_KEY);
+      if (widget) {
+        if (widget.apiKey) $("swa-api-key").value = widget.apiKey;
+        if (widget.currencyCode) $("swa-currency").value = widget.currencyCode;
+        if (widget.walletAddress) $("swa-wallet").value = widget.walletAddress;
+        if (widget.baseCurrencyAmount) $("swa-amount").value = widget.baseCurrencyAmount;
+        if (widget.baseCurrencyCode) $("swa-fiat").value = widget.baseCurrencyCode;
+      } else if (!$("swa-wallet").value) {
+        $("swa-wallet").value = connectedWallet();
+      }
+      if (!widget || !widget.walletAddress) $("swa-wallet").value = $("swa-wallet").value || connectedWallet();
+      refreshSnippet();
+      authStatus();
+      showWidgetUrl();
+    }
+
+    function bind() {
+      if (!$("swapped-web3auth")) return;
+      restore();
+      ["swa-client-id", "swa-network", "swa-chain"].forEach(function (id) {
+        $(id).addEventListener("input", refreshSnippet);
+        $(id).addEventListener("change", refreshSnippet);
+      });
+      ["swa-api-key", "swa-currency", "swa-wallet", "swa-amount", "swa-fiat"].forEach(function (id) {
+        $(id).addEventListener("input", showWidgetUrl);
+      });
+      $("swa-save-auth").addEventListener("click", function () {
+        lsSet(AUTH_KEY, JSON.stringify({
+          clientId: ($("swa-client-id").value || "").trim(),
+          network: $("swa-network").value,
+          chain: $("swa-chain").value
+        }));
+        refreshSnippet();
+        authStatus();
+      });
+      $("swa-clear-auth").addEventListener("click", function () {
+        lsSet(AUTH_KEY, null);
+        $("swa-client-id").value = "";
+        $("swa-network").value = "sapphire_mainnet";
+        $("swa-chain").value = "0x2105";
+        refreshSnippet();
+        authStatus();
+      });
+      $("swa-copy-snippet").addEventListener("click", function () {
+        var text = snippet();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            $("swa-auth-status").textContent = "Config snippet copied. It uses your entered client ID only in this browser.";
+          }, function () {
+            $("swa-auth-status").textContent = "Copy failed. Select the snippet and copy it manually.";
+          });
+        } else {
+          $("swa-auth-status").textContent = "Clipboard is unavailable. Select the snippet and copy it manually.";
+        }
+      });
+      $("swa-save-widget").addEventListener("click", function () {
+        saveWidget();
+        showWidgetUrl();
+        $("swa-widget-status").textContent = "Swapped.com widget settings saved in this browser only.";
+      });
+      $("swa-open").addEventListener("click", function () {
+        var url = showWidgetUrl();
+        if (!($("swa-api-key").value || "").trim()) {
+          $("swa-widget-status").textContent = "Add your Swapped.com publishable API key before opening the widget.";
+          return;
+        }
+        saveWidget();
+        window.open(url, "_blank", "noopener");
+        $("swa-widget-status").textContent = "Opened Swapped.com widget in a new tab.";
+      });
+      $("swa-embed").addEventListener("click", function () {
+        var url = showWidgetUrl();
+        if (!($("swa-api-key").value || "").trim()) {
+          $("swa-widget-status").textContent = "Add your Swapped.com publishable API key before embedding the widget.";
+          return;
+        }
+        saveWidget();
+        var frame = $("swa-frame");
+        frame.hidden = false;
+        frame.src = url;
+        $("swa-widget-status").textContent = "Swapped.com widget embedded below the thirdweb swap widget.";
+      });
+      $("swa-hide").addEventListener("click", function () {
+        var frame = $("swa-frame");
+        frame.hidden = true;
+        frame.removeAttribute("src");
+        $("swa-widget-status").textContent = "Swapped.com embed hidden.";
+      });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+    else bind();
+  })();
+  </script>
+
 </body>
 </html>

@@ -184,3 +184,11 @@ Then visit http://localhost:8000/demo.html.
 `web/open-me.html` is a single self-contained copy of the demo, with the widget script inlined. Open it directly in a browser (including from the iPhone Files app) with no unzip and no web server. A copy is also at `/workspace/metamask-pay-widget-open-me.html` next to the archives.
 
 MetaMask is available in the desktop browser extension, or when the page is opened inside the MetaMask mobile app browser. A normal mobile browser without MetaMask shows the install link and does not send a payment.
+
+### Mempool Enterprise API & WebSocket, private editor, and Swapped.com + Web3Auth
+
+- **Custom Mempool / Enterprise Host** defaults to `mempool.space` and derives `https://<host>/api` and `wss://<host>/api/v1/ws`. The Enterprise page tabs covered here are REST API, Electrum RPC, Websockets, Accelerator Pro, Mining Data, and Pricing. Public REST and WebSocket work without a paid plan. Higher limits, Electrum RPC, Accelerator Pro API access, SLA, co-branded hosts, and dedicated servers are paid Enterprise features.
+- The live WebSocket subscribes to `blocks`, `stats`, `mempool-blocks`, `live-2h-chart`, `track-rbf-summary`, `track-addresses`, and `track-tx`. Public `track-addresses` is limited to one address per connection, so each watched address also gets its own `track-address` socket.
+- Public REST loaded here: recommended fees, projected mempool blocks, BTC prices, Lightning statistics, mining pools, difficulty adjustment, 2h statistics, and accelerator stats.
+- **Private Read & Write Editor** stores an optional SHA-256 passcode hash, watchlist labels/notes, and an optional Etherscan API key in browser `localStorage` only. It can inspect a txid with `GET /api/tx/:txid` and broadcast a user-signed raw transaction with `POST /api/tx`. It does not edit confirmed transactions.
+- **Swapped.com + Web3Auth** on the Swap tab stores Web3Auth client ID, network, and chain, plus Swapped.com widget settings, in this browser only. No keys are committed.
