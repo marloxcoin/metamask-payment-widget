@@ -40,7 +40,7 @@ No private keys, API keys, or secrets are used or stored by the widget. The rece
 </metamask-pay-widget>
 ```
 
-The demo page uses `recipient="0xc62d6e624beef04A2382DD9d07bEf15f2e190E92"` only as an example attribute. Replace it with your own address. The widget script itself does not contain a recipient.
+The demo pages use `recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"` as the Ethereum Mainnet receiving address (Coinbase). The widget script itself does not contain a recipient.
 
 ## Attributes
 
@@ -96,7 +96,7 @@ Events bubble and cross the Shadow DOM (`bubbles: true, composed: true`).
 - **Send** — the existing payment widgets: inline USDC (10,000 USDC default), MetaMask USD (mUSD, `0xacA92E438df0B2401fF60dA7E4337B687a2435DA`), modal ETH, and the Snap-confirmed payment.
 - **Swap** — the thirdweb swap & bridge widget.
 - **Transfer** — a quick wallet-to-wallet transfer. Choose ETH, USDC, or mUSD and enter a destination address (validated as `0x` plus 40 hex characters); the transfer is signed in MetaMask.
-- **Receive** — public receiving addresses with one-click Copy buttons (EVM `0xc62d6e624beef04A2382DD9d07bEf15f2e190E92` and `0xbfe9af3ca746ca173266c2838cb3c62211af33a2`, Bitcoin `1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa` and `1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM`), followed by the live Bitcoin tracker.
+- **Receive** — public receiving addresses with one-click Copy buttons (EVM `0xc62d6e624beef04A2382DD9d07bEf15f2e190E92` and `0x796eD02C4476046371A31E89A07B6366FdC1F4CE`, Bitcoin `1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa` and `1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM`), followed by the live Bitcoin tracker.
 
 ## Bitcoin / Mempool.space & Luxor Pool tracker
 
