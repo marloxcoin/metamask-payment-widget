@@ -148,7 +148,41 @@
     #luxor-tx .ltx-curl { margin-top: 10px; }
     #luxor-tx .ltx-curl pre { margin: 6px 0 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line, #e7e5e4); background: var(--card2, #fafaf9); color: var(--text, #1c1917); font-size: 0.8rem; white-space: pre-wrap; word-break: break-all; }
   </style>
-</head>
+  <style>
+    /* Bitcoin Mining & Luxor Pool dashboard (live Mempool.space mining data) */
+    #mining-dash { margin-top: 24px; --md-card: var(--card, #fff); --md-card2: var(--card2, #fafaf9); --md-line: var(--line, #e7e5e4); --md-text: var(--text, #1c1917); --md-muted: var(--muted, #57534e); --md-ok: var(--ok, #166534); --md-warn: var(--warn, #b45309); --md-err: var(--err, #b91c1c); --md-accent: var(--accent, #6c8cff); color: var(--md-text); }
+    #mining-dash .md-card { background: var(--md-card); border: 1px solid var(--md-line); border-radius: 14px; padding: 16px 18px; }
+    #mining-dash h2 { margin-top: 0; }
+    #mining-dash h3 { margin: 18px 0 8px; font-size: 1rem; }
+    #mining-dash .md-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    #mining-dash .md-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; border: 1px solid var(--md-line); background: var(--md-card2); color: var(--md-muted); }
+    #mining-dash .md-pill[data-state="live"] { color: var(--md-ok); border-color: var(--md-ok); }
+    #mining-dash .md-pill[data-state="partial"] { color: var(--md-warn); border-color: var(--md-warn); }
+    #mining-dash .md-pill[data-state="offline"] { color: var(--md-err); border-color: var(--md-err); }
+    #mining-dash .md-hint { margin: 6px 0 0; font-size: 0.85rem; color: var(--md-muted); }
+    #mining-dash .md-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    #mining-dash .md-stat { background: var(--md-card2); border: 1px solid var(--md-line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+    #mining-dash .md-stat span { display: block; font-size: 0.8rem; color: var(--md-muted); }
+    #mining-dash .md-stat strong { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    #mining-dash .md-stat strong[data-dir="up"] { color: var(--md-ok); }
+    #mining-dash .md-stat strong[data-dir="down"] { color: var(--md-err); }
+    #mining-dash .md-bar { position: relative; height: 14px; border-radius: 999px; background: var(--md-card2); border: 1px solid var(--md-line); overflow: hidden; margin: 4px 0 10px; }
+    #mining-dash .md-bar > div { height: 100%; width: 0; background: var(--md-accent); transition: width 0.4s ease; }
+    #mining-dash .md-table-wrap { overflow-x: auto; }
+    #mining-dash table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    #mining-dash th, #mining-dash td { text-align: left; padding: 6px; border-bottom: 1px solid var(--md-line); }
+    #mining-dash th { color: var(--md-muted); font-weight: 600; font-size: 0.8rem; }
+    #mining-dash td.num, #mining-dash th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #mining-dash tr[data-luxor="true"] td { font-weight: 700; background: rgba(108, 140, 255, 0.16); }
+    #mining-dash .md-stratum { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 8px; }
+    #mining-dash .md-stratum li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--md-card2); border: 1px solid var(--md-line); border-radius: 10px; padding: 8px 10px; }
+    #mining-dash .md-stratum .md-label { flex: 0 0 130px; font-size: 0.85rem; color: var(--md-muted); }
+    #mining-dash .md-stratum code { flex: 1 1 260px; font-size: 0.82rem; overflow-wrap: anywhere; }
+    #mining-dash button.md-btn { font: inherit; font-size: 0.85rem; cursor: pointer; border-radius: 8px; border: 1px solid var(--md-line); background: var(--md-card); color: var(--md-text); padding: 5px 12px; }
+    #mining-dash button.md-btn:hover { border-color: var(--md-accent); }
+    #mining-dash .md-err { color: var(--md-err); }
+  </style>
+  </head>
 <body>
   <main>
     <h1>MetaMask payment widget</h1>
@@ -390,6 +424,60 @@
           <p class="btc-hint">Default: <code>https://mempool.space/api</code>. Requests go to <code>&lt;base&gt;/address/&lt;addr&gt;</code> and <code>&lt;base&gt;/v1/mining/pool/luxor</code>. Saved in this browser only (localStorage). No API keys are used or stored. <a href="https://mempool.space/enterprise" target="_blank" rel="noopener noreferrer">About Mempool Enterprise</a></p>
           <p class="btc-hint" id="btc-api-current"></p>
         </div>
+      </div>
+    </section>
+
+    <section id="mining-dash" aria-labelledby="md-title">
+      <div class="md-card">
+        <h2 id="md-title">Bitcoin Mining &amp; Luxor Pool</h2>
+        <div class="md-toolbar">
+          <span class="md-pill" id="md-status" data-state="loading" role="status" aria-live="polite">Loading mining data&hellip;</span>
+          <button type="button" class="md-btn" id="md-refresh">Refresh mining data</button>
+        </div>
+        <p class="md-hint">Live, read-only Bitcoin mining data from the public Mempool.space API (<code>/v1/mining/pool/luxor</code>, <code>/v1/mining/pools/1w</code>, <code>/v1/difficulty-adjustment</code>). Updates on Refresh and whenever a new block arrives over the Mempool.space WebSocket. No API keys are used.</p>
+
+        <h3>Luxor Pool Live Stats</h3>
+        <div class="md-stats" id="md-pool-stats">
+          <div class="md-stat"><span>Estimated hashrate</span><strong data-md="hashrate">&mdash;</strong></div>
+          <div class="md-stat"><span>Pool rank (1 week)</span><strong data-md="rank">&mdash;</strong></div>
+          <div class="md-stat"><span>Pool share (1 week)</span><strong data-md="share">&mdash;</strong></div>
+          <div class="md-stat"><span>Blocks (24h)</span><strong data-md="blocks24h">&mdash;</strong></div>
+          <div class="md-stat"><span>Blocks (1 week)</span><strong data-md="blocks1w">&mdash;</strong></div>
+          <div class="md-stat"><span>Blocks (all time)</span><strong data-md="blocksAll">&mdash;</strong></div>
+          <div class="md-stat"><span>Pool health</span><strong data-md="health">&mdash;</strong></div>
+          <div class="md-stat"><span>All-time BTC rewards</span><strong data-md="reward">&mdash;</strong></div>
+        </div>
+        <p class="md-hint md-err" id="md-pool-error" hidden></p>
+
+        <h3>Top mining pools (last 1 week)</h3>
+        <div class="md-table-wrap">
+          <table id="md-leaderboard">
+            <thead><tr><th scope="col">Rank</th><th scope="col">Pool</th><th scope="col" class="num">Blocks (1w)</th><th scope="col" class="num">Share</th></tr></thead>
+            <tbody><tr><td colspan="4">Loading&hellip;</td></tr></tbody>
+          </table>
+        </div>
+        <p class="md-hint" id="md-leader-note"></p>
+
+        <h3>Bitcoin Difficulty Adjustment</h3>
+        <div class="md-bar" role="progressbar" id="md-diff-bar" aria-label="Difficulty epoch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="md-diff-fill"></div></div>
+        <div class="md-stats" id="md-diff-stats">
+          <div class="md-stat"><span>Epoch progress</span><strong data-md="diffProgress">&mdash;</strong></div>
+          <div class="md-stat"><span>Estimated retarget change</span><strong data-md="diffChange">&mdash;</strong></div>
+          <div class="md-stat"><span>Remaining blocks</span><strong data-md="diffRemaining">&mdash;</strong></div>
+          <div class="md-stat"><span>Estimated retarget time</span><strong data-md="diffDate">&mdash;</strong></div>
+          <div class="md-stat"><span>Average block time</span><strong data-md="diffAvg">&mdash;</strong></div>
+          <div class="md-stat"><span>Previous retarget</span><strong data-md="diffPrev">&mdash;</strong></div>
+        </div>
+        <p class="md-hint md-err" id="md-diff-error" hidden></p>
+
+        <h3>Luxor Stratum Connection Helper</h3>
+        <p class="md-hint">Read-only Luxor stratum endpoints for configuring mining hardware. Use your Luxor subaccount name as the worker username.</p>
+        <ul class="md-stratum" id="md-stratum">
+          <li><span class="md-label">Stratum V1 TLS</span><code>stratum+ssl://btc-tls.global.luxor.tech:443</code><button type="button" class="md-btn" data-md-copy="stratum+ssl://btc-tls.global.luxor.tech:443">Copy</button></li>
+          <li><span class="md-label">Stratum V1 TCP</span><code>stratum+tcp://btc.global.luxor.tech:700</code><button type="button" class="md-btn" data-md-copy="stratum+tcp://btc.global.luxor.tech:700">Copy</button></li>
+          <li><span class="md-label">Stratum V2</span><code>stratum2+tcp://btc.global.luxor.tech:3336/9bA1R6ivFffPEStQjve97aDYMeBbbyu4RHwzgTL56pntFzKyCpi</code><button type="button" class="md-btn" data-md-copy="stratum2+tcp://btc.global.luxor.tech:3336/9bA1R6ivFffPEStQjve97aDYMeBbbyu4RHwzgTL56pntFzKyCpi">Copy</button></li>
+        </ul>
+        <p class="md-hint" id="md-copy-status" role="status" aria-live="polite"></p>
       </div>
     </section>
 
@@ -1531,6 +1619,299 @@
       [keyEl, startEl, endEl, subEl, siteEl].forEach(function (el) {
         el.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); load(); } });
       });
+    })();
+  </script>
+  <script>
+    /* Bitcoin Mining & Luxor Pool dashboard. Public read-only Mempool.space REST + WebSocket; no keys or secrets. */
+    (function () {
+      "use strict";
+      var root = document.getElementById("mining-dash");
+      if (!root) return;
+      var DEFAULT_BASE = "https://mempool.space/api";
+      var BASE_KEYS = ["cbmm.mempoolApiBase", "mempoolApiBase"];
+      var TIMEOUT_MS = 12000;
+      var last = { pool: null, pools: null, diff: null };
+      var inflight = false;
+      var queued = false;
+      var ws = null;
+      var wsAttempt = 0;
+      var wsTimer = null;
+      var wsSeenBlocks = false;
+      var blockDebounce = null;
+
+      function $(id) { return document.getElementById(id); }
+      function setField(name, text, dir) {
+        var el = root.querySelector('[data-md="' + name + '"]');
+        if (!el) return;
+        el.textContent = text;
+        if (dir) el.setAttribute("data-dir", dir); else el.removeAttribute("data-dir");
+      }
+      function normalizeBase(v) {
+        v = String(v || "").trim().replace(/\/+$/, "");
+        return /^https?:\/\//i.test(v) ? v : "";
+      }
+      function apiBase() {
+        for (var i = 0; i < BASE_KEYS.length; i++) {
+          try {
+            var v = normalizeBase(window.localStorage.getItem(BASE_KEYS[i]));
+            if (v) return v;
+          } catch (e) { /* storage unavailable */ }
+        }
+        return DEFAULT_BASE;
+      }
+      function fetchJson(url) {
+        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
+        return fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        }).then(function (d) { clearTimeout(timer); return d; }, function (err) {
+          clearTimeout(timer);
+          throw err;
+        });
+      }
+      /* Try the configured API base first, then fall back to the public Mempool.space API. */
+      function fetchWithFallback(path) {
+        var base = apiBase();
+        return fetchJson(base + path).catch(function (err) {
+          if (base === DEFAULT_BASE) throw err;
+          return fetchJson(DEFAULT_BASE + path);
+        });
+      }
+      function fmtInt(n) { return Number(n).toLocaleString("en-US"); }
+      function fmtEH(h) {
+        var n = Number(h);
+        if (!isFinite(n) || n <= 0) return "\u2014";
+        return (n / 1e18).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EH/s";
+      }
+      function fmtPct(x, digits) {
+        var n = Number(x);
+        if (!isFinite(n)) return "\u2014";
+        return n.toFixed(digits === undefined ? 2 : digits) + "%";
+      }
+      function fmtSignedPct(x) {
+        var n = Number(x);
+        if (!isFinite(n)) return "\u2014";
+        return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+      }
+      function fmtDuration(ms) {
+        var s = Math.round(Number(ms) / 1000);
+        if (!isFinite(s) || s < 0) return "\u2014";
+        var m = Math.floor(s / 60);
+        return m + "m " + (s % 60) + "s";
+      }
+      function fmtDate(ms) {
+        var d = new Date(Number(ms));
+        if (isNaN(d.getTime())) return "\u2014";
+        try { return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return d.toLocaleString(); }
+      }
+      function errText(err) {
+        if (!err) return "unknown error";
+        if (err.name === "AbortError") return "timed out";
+        return err.message || String(err);
+      }
+      function showErr(id, text) {
+        var el = $(id);
+        if (!el) return;
+        el.textContent = text || "";
+        el.hidden = !text;
+      }
+
+      function renderPool() {
+        var p = last.pool;
+        if (!p) return;
+        var bc = p.blockCount || {};
+        var bs = p.blockShare || {};
+        setField("hashrate", fmtEH(p.estimatedHashrate));
+        setField("blocks24h", bc["24h"] !== undefined ? fmtInt(bc["24h"]) : "\u2014");
+        setField("blocks1w", bc["1w"] !== undefined ? fmtInt(bc["1w"]) : "\u2014");
+        setField("blocksAll", bc.all !== undefined ? fmtInt(bc.all) : "\u2014");
+        setField("health", p.avgBlockHealth !== undefined && p.avgBlockHealth !== null ? fmtPct(p.avgBlockHealth) : "\u2014");
+        var reward = Number(p.totalReward);
+        setField("reward", isFinite(reward) ? (reward / 1e8).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " BTC" : "\u2014");
+        if (bs["1w"] !== undefined) setField("share", fmtPct(Number(bs["1w"]) * 100));
+      }
+      function isLuxor(p) { return String(p.slug || "").toLowerCase() === "luxor" || String(p.name || "").toLowerCase() === "luxor"; }
+      function renderLeaderboard() {
+        var d = last.pools;
+        if (!d || !Array.isArray(d.pools)) return;
+        var pools = d.pools.slice().sort(function (a, b) { return (a.rank || 0) - (b.rank || 0); });
+        var total = Number(d.blockCount) || pools.reduce(function (s, p) { return s + (Number(p.blockCount) || 0); }, 0);
+        var luxIdx = -1;
+        pools.forEach(function (p, i) { if (isLuxor(p)) luxIdx = i; });
+        if (luxIdx >= 0) {
+          var lx = pools[luxIdx];
+          var rank = lx.rank || (luxIdx + 1);
+          setField("rank", "#" + rank + " of " + pools.length);
+          if (total > 0) setField("share", fmtPct((Number(lx.blockCount) || 0) / total * 100));
+        } else {
+          setField("rank", "Not ranked");
+        }
+        var rows = pools.slice(0, 10);
+        if (luxIdx >= 10) rows.push(pools[luxIdx]);
+        var tbody = root.querySelector("#md-leaderboard tbody");
+        tbody.textContent = "";
+        rows.forEach(function (p, i) {
+          var tr = document.createElement("tr");
+          if (isLuxor(p)) tr.setAttribute("data-luxor", "true");
+          var cells = [
+            "#" + (p.rank || (i + 1)),
+            String(p.name || "Unknown"),
+            fmtInt(p.blockCount || 0),
+            total > 0 ? fmtPct((Number(p.blockCount) || 0) / total * 100) : "\u2014"
+          ];
+          cells.forEach(function (c, j) {
+            var td = document.createElement("td");
+            td.textContent = c;
+            if (j >= 2) td.className = "num";
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        $("md-leader-note").textContent = "Top 10 of " + pools.length + " pools by blocks found in the last week (" + fmtInt(total) + " blocks total). Luxor is highlighted.";
+      }
+      function renderDifficulty() {
+        var d = last.diff;
+        if (!d) return;
+        var prog = Math.max(0, Math.min(100, Number(d.progressPercent) || 0));
+        $("md-diff-fill").style.width = prog.toFixed(2) + "%";
+        $("md-diff-bar").setAttribute("aria-valuenow", prog.toFixed(1));
+        setField("diffProgress", fmtPct(prog));
+        var ch = Number(d.difficultyChange);
+        setField("diffChange", fmtSignedPct(ch), ch > 0 ? "up" : ch < 0 ? "down" : null);
+        setField("diffRemaining", d.remainingBlocks !== undefined ? fmtInt(d.remainingBlocks) + (d.nextRetargetHeight ? " (retarget at block " + fmtInt(d.nextRetargetHeight) + ")" : "") : "\u2014");
+        setField("diffDate", fmtDate(d.estimatedRetargetDate));
+        setField("diffAvg", fmtDuration(d.timeAvg));
+        setField("diffPrev", fmtSignedPct(d.previousRetarget));
+      }
+      function setStatus(state, text) {
+        var el = $("md-status");
+        el.setAttribute("data-state", state);
+        el.textContent = text;
+      }
+
+      function load(reason) {
+        if (inflight) { queued = true; return Promise.resolve(); }
+        inflight = true;
+        setStatus("loading", "Loading mining data\u2026");
+        var results = {};
+        function run(key, path) {
+          return fetchWithFallback(path).then(function (d) { results[key] = { ok: true, data: d }; }, function (e) { results[key] = { ok: false, error: e }; });
+        }
+        return Promise.all([
+          run("pool", "/v1/mining/pool/luxor"),
+          run("pools", "/v1/mining/pools/1w"),
+          run("diff", "/v1/difficulty-adjustment")
+        ]).then(function () {
+          var okCount = 0;
+          var failed = [];
+          if (results.pool.ok && results.pool.data && results.pool.data.pool) { last.pool = results.pool.data; okCount++; renderPool(); showErr("md-pool-error", ""); }
+          else failed.push("Luxor pool stats (" + (results.pool.ok ? "unexpected response" : errText(results.pool.error)) + ")");
+          if (results.pools.ok && results.pools.data && Array.isArray(results.pools.data.pools)) { last.pools = results.pools.data; okCount++; renderLeaderboard(); }
+          else failed.push("pool leaderboard (" + (results.pools.ok ? "unexpected response" : errText(results.pools.error)) + ")");
+          if (results.diff.ok && results.diff.data && results.diff.data.progressPercent !== undefined) { last.diff = results.diff.data; okCount++; renderDifficulty(); showErr("md-diff-error", ""); }
+          else failed.push("difficulty adjustment (" + (results.diff.ok ? "unexpected response" : errText(results.diff.error)) + ")");
+
+          if (!results.pool.ok || !results.pools.ok) {
+            showErr("md-pool-error", "Some Luxor pool data is unavailable right now" + (last.pool || last.pools ? "; showing the last successful values." : "."));
+          }
+          if (!results.diff.ok) showErr("md-diff-error", "Difficulty adjustment is unavailable right now" + (last.diff ? "; showing the last successful values." : "."));
+
+          var when = new Date().toLocaleTimeString();
+          var suffix = reason ? " \u00b7 " + reason : "";
+          if (okCount === 3) setStatus("live", "Live \u00b7 updated " + when + suffix);
+          else if (okCount > 0) setStatus("partial", "Partial \u00b7 unavailable: " + failed.join(", ") + " \u00b7 " + when + suffix);
+          else setStatus("offline", "Offline \u00b7 Mempool.space mining APIs unavailable (" + failed.join(", ") + "). Retrying on Refresh." + suffix);
+        }).catch(function (e) {
+          setStatus("offline", "Offline \u00b7 " + errText(e));
+        }).then(function () {
+          inflight = false;
+          if (queued) { queued = false; load(reason); }
+        });
+      }
+
+      /* WebSocket: refresh mining data when a new block arrives. */
+      function wsUrl() {
+        return apiBase().replace(/^http/i, "ws") + "/v1/ws";
+      }
+      function scheduleReconnect() {
+        if (wsTimer) return;
+        var delay = Math.min(30000, 1000 * Math.pow(2, wsAttempt));
+        wsAttempt++;
+        wsTimer = setTimeout(function () { wsTimer = null; connectWs(); }, delay);
+      }
+      function connectWs() {
+        if (typeof WebSocket !== "function") return;
+        try { if (ws) { ws.onclose = null; ws.close(); } } catch (e) { /* ignore */ }
+        wsSeenBlocks = false;
+        try { ws = new WebSocket(wsUrl()); } catch (e) { scheduleReconnect(); return; }
+        ws.onopen = function () {
+          wsAttempt = 0;
+          try { ws.send(JSON.stringify({ action: "want", data: ["blocks"] })); } catch (e) { /* ignore */ }
+        };
+        ws.onmessage = function (ev) {
+          var msg;
+          try { msg = JSON.parse(ev.data); } catch (e) { return; }
+          if (!msg || typeof msg !== "object") return;
+          var isNewBlock = false;
+          if (msg.block) isNewBlock = true;
+          else if (Array.isArray(msg.blocks)) {
+            if (wsSeenBlocks) isNewBlock = true;
+            wsSeenBlocks = true;
+          }
+          if (!isNewBlock) return;
+          if (blockDebounce) clearTimeout(blockDebounce);
+          blockDebounce = setTimeout(function () { blockDebounce = null; load("new block"); }, 3000);
+        };
+        ws.onclose = function () { scheduleReconnect(); };
+        ws.onerror = function () { try { ws.close(); } catch (e) { /* ignore */ } };
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+        }
+        return legacyCopy(text);
+      }
+      function legacyCopy(text) {
+        return new Promise(function (resolve, reject) {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            ok ? resolve() : reject(new Error("copy failed"));
+          } catch (e) { reject(e); }
+        });
+      }
+      root.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("[data-md-copy]") : null;
+        if (!btn) return;
+        var text = btn.getAttribute("data-md-copy");
+        copyText(text).then(function () {
+          $("md-copy-status").textContent = "Copied: " + text;
+        }, function () {
+          $("md-copy-status").textContent = "Copy failed. Select the URL and copy it manually.";
+        });
+      });
+
+      $("md-refresh").addEventListener("click", function () { load("manual refresh"); });
+      var pageRefresh = document.getElementById("btc-refresh");
+      if (pageRefresh) pageRefresh.addEventListener("click", function () { load("manual refresh"); });
+      /* Reload when the Mempool API base URL setting changes. */
+      ["btc-api-save", "btc-api-reset"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener("click", function () { setTimeout(function () { load("API base changed"); connectWs(); }, 0); });
+      });
+
+      load();
+      connectWs();
+      setInterval(function () { if (!document.hidden) load(); }, 120000);
     })();
   </script>
 </body>

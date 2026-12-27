@@ -120,6 +120,18 @@ A **Luxor Transactions** panel calls the read-only Luxor reporting endpoint `GET
 - **Copy curl**: copies the equivalent `curl` command with the placeholder `<YOUR_LUXOR_API_KEY>` instead of the real key.
 - **Errors**: Luxor `400`/`401`/`403` JSON errors are shown with `statusCode`, `code`, `error`, and `message`. If the browser blocks the request (CORS), the status explains that and points to **Copy curl** or a custom proxy base URL.
 
+
+### Bitcoin Mining & Luxor Pool dashboard
+
+A **Bitcoin Mining & Luxor Pool** panel sits below the Bitcoin / Mempool.space & Luxor Pool tracker and above Luxor Transactions. It is read-only and uses the public Mempool.space API (no keys).
+
+- **Luxor Pool Live Stats** (`/v1/mining/pool/luxor`): estimated hashrate (EH/s), blocks found in the last 24h, last week, and all time, pool health %, and all-time BTC rewards.
+- **Pool rank and leaderboard** (`/v1/mining/pools/1w`): Luxor's 1-week rank (for example `#6 of 14`), its 1-week share %, and the top 10 pools with Luxor highlighted.
+- **Bitcoin Difficulty Adjustment** (`/v1/difficulty-adjustment`): epoch progress % with a progress bar, estimated retarget change % (for example `+2.40%` or `-1.10%`), remaining blocks to retarget, estimated retarget date/time, average block time (`Xm Ys`), and the previous retarget.
+- **Luxor Stratum Connection Helper**: read-only Copy buttons for Stratum V1 TLS (`stratum+ssl://btc-tls.global.luxor.tech:443`), Stratum V1 TCP (`stratum+tcp://btc.global.luxor.tech:700`), and Stratum V2 (`stratum2+tcp://btc.global.luxor.tech:3336/...`).
+- **Refresh and live updates**: its own **Refresh mining data** button, the page **Refresh** button, a new-block event on the Mempool.space WebSocket, and a 2-minute background refresh. It follows the saved Mempool Enterprise / Custom API Base URL and falls back to `https://mempool.space/api` if that base fails.
+- **Status indicator**: **Live**, **Partial** (one endpoint failed; last good values stay on screen), or **Offline**, with an inline note for any unavailable section.
+
 ## Companion Snap
 
 The Snap in `snap/` implements `confirm_payment`. It opens a `snap_dialog` of type `confirmation` showing the recipient, token, amount, and chain id, and returns `{ approved: boolean }`.
