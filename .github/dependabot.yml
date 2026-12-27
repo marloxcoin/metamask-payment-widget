@@ -1,10 +1,50 @@
+# MetaMask Snap + GitHub Actions only
+# Docs: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
 version: 2
 updates:
+  # MetaMask Snap (package.json lives in /snap)
   - package-ecosystem: "npm"
     directory: "/snap"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Los_Angeles"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "marloxcoin"
+    labels:
+      - "dependencies"
+      - "metamask-snap"
+    groups:
+      # Minor and patch updates are grouped. Major bumps remain separate.
+      metamask-and-dev-minor-patch:
+        patterns:
+          - "@metamask/*"
+          - "@metamask/snaps-*"
+          - "eslint*"
+          - "@typescript-eslint/*"
+          - "typescript"
+          - "jest*"
+          - "ts-jest"
+          - "prettier"
+          - "eslint-config-*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # GitHub Actions (workflows live at repo root)
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Los_Angeles"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "marloxcoin"
+    labels:
+      - "dependencies"
+      - "ci"
