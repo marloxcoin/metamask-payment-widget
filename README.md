@@ -40,19 +40,23 @@ No private keys, API keys, or secrets are used or stored by the widget. The rece
 </metamask-pay-widget>
 ```
 
-The demo page uses `recipient="0xc62d6e624beef04A2382DD9d07bEf15f2e190E92"` only as an example attribute. Replace it with your own address. The widget script itself does not contain a recipient.
+The demo pages use `recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"` as the Coinbase receiving address on **Base Mainnet** (8453 / `0x2105`). The USDC examples and the Snap-confirmed USDC payment set `chain-id="0x2105"` and `usdc-contract="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"` (Circle's native USDC on Base, 6 decimals, [BaseScan](https://basescan.org/address/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)). The modal ETH payment to that address also sets `chain-id="0x2105"`. The mUSD payment stays on Ethereum Mainnet. The widget script itself does not contain a recipient.
 
 ## Attributes
 
 | Attribute | Default | Description |
 | --- | --- | --- |
 | `recipient` | none | Receiving address, `0x` plus 40 hex characters. Required before a payment can be sent. |
-| `token` | `USDC` | `USDC` or `ETH`. |
+| `token` | `USDC` | `USDC`, `ETH`, `MUSD` (MetaMask USD), or `CUSTOM` (any ERC-20). |
 | `amount` | empty | Default amount. The user can edit it unless `lock-amount="true"`. |
 | `lock-amount` | `false` | `true` makes the amount read-only. |
 | `chain-id` | `0x1` | Hex chain id. The widget asks MetaMask to switch if the wallet is on another chain. |
 | `usdc-contract` | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | ERC-20 contract used for USDC transfers. |
 | `token-decimals` | `6` | Decimals for the ERC-20 token. ETH always uses 18. |
+| `custom-token-address` | none | ERC-20 contract (`0x` plus 40 hex characters) used when `token="CUSTOM"`. |
+| `custom-token-symbol` | `TOKEN` | Display symbol for the custom ERC-20. |
+| `custom-token-decimals` | `18` | Decimals for the custom ERC-20, whole number 0-18. |
+| `custom-token-fields` | shown | `false` hides the widget's own custom token inputs, for pages that provide their own. |
 | `snap-id` | none | Optional Snap id (`local:http://localhost:8080`, `npm:...`). |
 | `modal` | `false` | `true` renders a trigger button that opens an accessible dialog (Escape, close button, and backdrop click dismiss it). |
 | `label` | `Pay with MetaMask` | Trigger button and header label. |
@@ -89,6 +93,66 @@ Events bubble and cross the Shadow DOM (`bubbles: true, composed: true`).
 </script>
 ```
 
+## Custom ERC-20
+
+Set `token="CUSTOM"` to send any ERC-20. The widget shows inputs for the contract address, an optional symbol, and decimals, plus a **Load token metadata** button that reads `symbol()` and `decimals()` from the token contract through MetaMask. The same values can be preset with attributes:
+
+```html
+<metamask-pay-widget
+  recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
+  token="CUSTOM"
+  chain-id="0x2105"
+  custom-token-address="0xYourTokenContract"
+  custom-token-symbol="TOKEN"
+  custom-token-decimals="18">
+</metamask-pay-widget>
+```
+
+The payment calls `transfer(address,uint256)` (selector `0xa9059cbb`) on the custom contract, with the amount scaled by the custom decimals.
+
+## Send / Swap / Transfer / Receive
+
+`web/demo.html`, `web/open-me.html`, and the root `index.html` organize the page into four tabs:
+
+- **Send** — the existing payment widgets: inline USDC (10,000 USDC default), MetaMask USD (mUSD, `0xacA92E438df0B2401fF60dA7E4337B687a2435DA`), modal ETH, and the Snap-confirmed payment.
+- **Swap** — the thirdweb swap & bridge widget.
+- **Transfer** — a quick wallet-to-wallet transfer. Choose ETH, USDC, or mUSD and enter a destination address (validated as `0x` plus 40 hex characters); the transfer is signed in MetaMask. When the destination is the Coinbase receive address `0x796eD02C4476046371A31E89A07B6366FdC1F4CE`, USDC and ETH transfers use Base Mainnet (`0x2105`), and USDC uses the native Base contract `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`. mUSD transfers, and USDC transfers to other destinations, stay on Ethereum Mainnet. **Custom ERC-20** is also available: it shows fields for the contract address (`0x` plus 40 hex characters), an optional token symbol, decimals (whole number 0-18, default 18), and a network choice (Base Mainnet by default, or Ethereum Mainnet). **Load token metadata** reads `symbol()` (`0x95d89b41`) and `decimals()` (`0x313ce567`) with `eth_call` through the connected wallet, and falls back to manual entry if no wallet is available. The transfer calls `transfer(address,uint256)` on the custom contract with the entered decimals.
+- **Receive** — public receiving addresses with one-click Copy buttons (EVM `0xc62d6e624beef04A2382DD9d07bEf15f2e190E92`, and the Coinbase receive address `0x796eD02C4476046371A31E89A07B6366FdC1F4CE` on Base Mainnet with a BaseScan link and the native Base USDC contract `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, Bitcoin `1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa` and `1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM`), followed by the live Bitcoin tracker.
+
+## Bitcoin / Mempool.space & Luxor Pool tracker
+
+The Receive tab shows live data from the public Mempool REST API:
+
+- Confirmed balance (`chain_stats.funded_txo_sum - chain_stats.spent_txo_sum`) and confirmed transaction count (`chain_stats.tx_count`) from `<apiBase>/address/<addr>` for the two watched addresses and the three Luxor Mining Pool addresses (`1MkCDCzHpBsYQivp8MxjY5AkTGG1f2baoe`, `39bitUyBcUu3y3hRTtYprKbTp712t4ZWqK`, `32BfKjhByDSxx3BM5vUkQ3NQq9csZR6nt6`).
+- Luxor pool stats from `<apiBase>/v1/mining/pool/luxor`: estimated hashrate (EH/s), 24h and 1-week block counts and share, average block health, total reward (BTC), and all-time blocks.
+- Each address links to `https://mempool.space/address/<addr>`. A Refresh button reloads the data, and loading, partial-failure, and error states are shown inline.
+- **Mempool Enterprise / Custom API Base URL**: defaults to `https://mempool.space/api`. Save & refresh stores a custom base in `localStorage` (`mempoolApiBase`); Reset returns to the default. Only `http(s)` URLs are accepted. No API keys are used or stored.
+- **Live WebSocket feed**: the tracker connects to the free public `wss://mempool.space/api/v1/ws` (derived from the configured API base) and streams the latest block height, mempool transaction count and backlog vsize, projected mempool blocks, recommended fees, and the difficulty adjustment. A status pill shows `WebSocket Live`, `Reconnecting…`, or `REST Fallback`. If the socket drops, it reconnects with exponential backoff (1s up to 30s) and the same network stats are loaded over REST (`/blocks/tip/height`, `/mempool`, `/v1/fees/recommended`, `/v1/fees/mempool-blocks`, `/v1/difficulty-adjustment`) on page load, Refresh, and after a disconnect.
+- **Live address watch (WebSocket)**: pick one tracked Bitcoin address to follow live (`track-address`). When it gets a new mempool or confirmed transaction, its row refreshes immediately. The choice is saved in `localStorage` (`mempoolWsWatchAddress`). Luxor pool stats and the other address balances stay on REST.
+
+### Luxor Transactions (Luxor Platform API v2)
+
+A **Luxor Transactions** panel calls the read-only Luxor reporting endpoint `GET {base}/v2/pool/transactions/{currency_type}` for your own Luxor Workspace subaccounts or site.
+
+- **Base URL**: defaults to `https://app.luxor.tech/api`. It can be changed to a local proxy if the browser blocks the direct call (CORS). A custom base URL is saved in `localStorage`; the API key never is.
+- **API key**: entered at runtime in a password-masked field and sent as `Authorization: Bearer <token>`. It is kept in memory only, or in `sessionStorage` for the current tab if **Keep key for this tab only** is ticked. It is never hardcoded, never committed, never put in the request URL, and never written to `localStorage`. **Clear key** removes it.
+- **Filters**: `currency_type` (`BTC` default, `SC`, `ZEC`, `LTC`, `DOGE`, `LTC_DOGE`), required `start_date` (default 30 days ago) and `end_date` (default today), optional `subaccount_names`, `site_id`, and `transaction_type` (All, `credit`, `debit`), plus `page_number` (default 1) and `page_size` (default 100, max 5000).
+- **Results**: a table of `date_time`, `subaccount_name`, `address_name`, `transaction_category`, `transaction_type`, `currency_amount` (8 decimals), `usd_equivalent`, and `transaction_id`, with **Prev** / **Next** pagination driven by `pagination.page_number`, `item_count`, `previous_page_url`, and `next_page_url`.
+- **Copy curl**: copies the equivalent `curl` command with the placeholder `<YOUR_LUXOR_API_KEY>` instead of the real key.
+- **Errors**: Luxor `400`/`401`/`403` JSON errors are shown with `statusCode`, `code`, `error`, and `message`. If the browser blocks the request (CORS), the status explains that and points to **Copy curl** or a custom proxy base URL.
+
+
+### Bitcoin Mining & Luxor Pool dashboard
+
+A **Bitcoin Mining & Luxor Pool** panel sits below the Bitcoin / Mempool.space & Luxor Pool tracker and above Luxor Transactions. It is read-only and uses the public Mempool.space API (no keys).
+
+- **Luxor Pool Live Stats** (`/v1/mining/pool/luxor`): estimated hashrate (EH/s), blocks found in the last 24h, last week, and all time, pool health %, and all-time BTC rewards.
+- **Pool rank and leaderboard** (`/v1/mining/pools/1w`): Luxor's 1-week rank (for example `#6 of 14`), its 1-week share %, and the top 10 pools with Luxor highlighted.
+- **Bitcoin Difficulty Adjustment** (`/v1/difficulty-adjustment`): epoch progress % with a progress bar, estimated retarget change % (for example `+2.40%` or `-1.10%`), remaining blocks to retarget, estimated retarget date/time, average block time (`Xm Ys`), and the previous retarget.
+- **Luxor Stratum Connection Helper**: read-only Copy buttons for Stratum V1 TLS (`stratum+ssl://btc-tls.global.luxor.tech:443`), Stratum V1 TCP (`stratum+tcp://btc.global.luxor.tech:700`), and Stratum V2 (`stratum2+tcp://btc.global.luxor.tech:3336/...`).
+- **Refresh and live updates**: its own **Refresh mining data** button, the page **Refresh** button, a new-block event on the Mempool.space WebSocket, and a 2-minute background refresh. It follows the saved Mempool Enterprise / Custom API Base URL and falls back to `https://mempool.space/api` if that base fails.
+- **Status indicator**: **Live**, **Partial** (one endpoint failed; last good values stay on screen), or **Offline**, with an inline note for any unavailable section.
+
 ## Companion Snap
 
 The Snap in `snap/` implements `confirm_payment`. It opens a `snap_dialog` of type `confirmation` showing the recipient, token, amount, and chain id, and returns `{ approved: boolean }`.
@@ -102,7 +166,7 @@ npm run serve    # mm-snap serve; serves the Snap at http://localhost:8080
 
 Then set `snap-id="local:http://localhost:8080"` on the widget. Local Snaps must be loaded from a page served over http://localhost (not a `file://` page), using a MetaMask version that supports Snaps. For production, publish the Snap to npm and use its `npm:` id.
 
-`snap/snap.manifest.json` grants `endowment:rpc` with `dapps: true` and the `snap_dialog` permission. The `shasum` is a placeholder until `mm-snap build` fills it in.
+`snap/snap.manifest.json` grants `endowment:rpc` with `dapps: true` and the `snap_dialog` permission. `mm-snap build` writes `snap/dist/bundle.js` and replaces the manifest `shasum` with the real Snap checksum. The Snap source is `snap/src/index.tsx`, configured by `snap/snap.config.js`.
 
 ## Demo
 

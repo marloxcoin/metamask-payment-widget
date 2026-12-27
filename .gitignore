@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+snap/node_modules/
+
+# Local env and secrets
+.env
+.env.*
+*.pem
+
+# OS / editor
+.DS_Store
+Thumbs.db

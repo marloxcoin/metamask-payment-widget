@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23f6851b%27/%3E%3C/svg%3E">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MetaMask payment widget demo</title>
@@ -55,20 +56,155 @@
     .log-head { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; }
     .log-head h2 { margin: 0; font-size: 1.1rem; }
     .log-head button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; cursor: pointer; }
+    /* Bitcoin / Mempool.space & Luxor Pool tracker */
+    #mempool-luxor { margin-top: 32px; }
+    .btc-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px 18px; }
+    .btc-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .btc-status { margin: 0; color: #57534e; font-size: 0.9rem; }
+    .btc-status[data-state="error"] { color: #b91c1c; }
+    .btc-status[data-state="partial"] { color: #b45309; }
+    .btc-status[data-state="ok"] { color: #166534; }
+    .btc-btn { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; cursor: pointer; }
+    .btc-btn:disabled { opacity: 0.6; cursor: default; }
+    .btc-btn-primary { background: #1c1917; border-color: #1c1917; color: #fafaf9; }
+    .btc-sub { margin: 18px 0 8px; font-size: 0.95rem; }
+    .btc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .btc-stat { background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 10px; padding: 10px 12px; }
+    .btc-stat span { display: block; color: #57534e; font-size: 0.78rem; }
+    .btc-stat strong { display: block; margin-top: 4px; font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+    .btc-table-wrap { overflow-x: auto; }
+    .btc-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .btc-table th, .btc-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e7e5e4; vertical-align: top; }
+    .btc-table th { color: #57534e; font-weight: 600; font-size: 0.8rem; }
+    .btc-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .btc-table a { color: #1c1917; word-break: break-all; }
+    .btc-err { color: #b91c1c; }
+    .btc-api { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e7e5e4; }
+    .btc-api label { display: block; font-weight: 650; margin-bottom: 6px; font-size: 0.92rem; }
+    .btc-api-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btc-api input { flex: 1 1 280px; min-width: 0; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; padding: 8px 10px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; }
+    #mempool-luxor .btc-hint { margin: 8px 0 0; font-size: 0.85rem; }
+    /* Live Mempool.space WebSocket status */
+    .btc-ws-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 4px; }
+    .ws-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; border: 1px solid #d6d3d1; background: #fafaf9; font-size: 0.85rem; font-weight: 600; color: #57534e; }
+    .ws-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #a8a29e; }
+    .ws-pill[data-state="live"] { color: #166534; border-color: #166534; }
+    .ws-pill[data-state="live"]::before { background: #166534; box-shadow: 0 0 0 3px rgba(22,101,52,.15); }
+    .ws-pill[data-state="reconnecting"] { color: #b45309; border-color: #b45309; }
+    .ws-pill[data-state="reconnecting"]::before { background: #b45309; }
+    .ws-pill[data-state="fallback"] { color: #57534e; }
+    .btc-ws-detail { color: #57534e; font-size: 0.85rem; }
+    .btc-watch-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btc-watch-row label { font-size: 0.9rem; font-weight: 650; }
+    .btc-watch-row select { font: inherit; font-size: 0.88rem; max-width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; }
+    #btc-stats [data-stat="difficulty"] { font-size: 0.92rem; }
+
+    /* Send / Swap / Transfer / Receive flows */
+    .flow-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; padding: 6px; background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; }
+    .flow-tab { flex: 1 1 120px; font: inherit; font-weight: 650; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #44403c; cursor: pointer; }
+    .flow-tab:hover { background: #fafaf9; }
+    .flow-tab[aria-selected="true"] { background: #1c1917; color: #fafaf9; }
+    .flow-tab:focus-visible { outline: 2px solid #f7931a; outline-offset: 2px; }
+    .flow-panel[hidden] { display: none !important; }
+    .flow-panel > section:first-child { margin-top: 0 !important; }
+    .flow-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px 18px; }
+    .flow-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .flow-fields label, .recv-label { display: block; font-weight: 650; font-size: 0.92rem; margin-bottom: 6px; }
+    .flow-fields select, .flow-fields input { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; }
+    .flow-fields input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
+    .flow-hint { margin: 6px 0 0; font-size: 0.85rem; color: #57534e; }
+    .flow-hint.bad { color: #b91c1c; }
+    .quick-fill { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; align-items: center; }
+    .quick-fill span { font-size: 0.85rem; color: #57534e; }
+    .mini-btn { font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 6px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; cursor: pointer; }
+    .recv-list { display: grid; gap: 10px; }
+    .recv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 10px; }
+    .recv-row .recv-kind { font-weight: 650; min-width: 64px; }
+    .recv-row code { word-break: break-all; }
+    .recv-row a { color: #1c1917; }
+  
+    /* Luxor Platform API v2: Get transactions (read-only reporting) */
+    #luxor-tx { margin-top: 24px; }
+    #luxor-tx .ltx-card { background: var(--card, #fff); border: 1px solid var(--line, #e7e5e4); border-radius: 14px; padding: 16px 18px; }
+    #luxor-tx h2 { margin-top: 0; }
+    #luxor-tx .ltx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+    #luxor-tx .ltx-field label { display: block; font-weight: 650; font-size: 0.88rem; margin: 0 0 5px; }
+    #luxor-tx .ltx-field input, #luxor-tx .ltx-field select { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.9rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line, #d6d3d1); background: var(--card2, #fff); color: var(--text, #1c1917); color-scheme: inherit; }
+    #luxor-tx .ltx-field input[type="password"], #luxor-tx .ltx-field input[type="url"], #luxor-tx .ltx-field input[type="text"] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; }
+    #luxor-tx .ltx-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 4px; }
+    #luxor-tx .ltx-check { display: inline-flex; gap: 6px; align-items: center; font-size: 0.86rem; }
+    #luxor-tx .ltx-hint { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted, #57534e); }
+    #luxor-tx .ltx-status { margin: 10px 0 0; font-size: 0.9rem; min-height: 1.2em; color: var(--muted, #57534e); white-space: pre-wrap; }
+    #luxor-tx .ltx-status[data-state="ok"] { color: var(--ok, #166534); }
+    #luxor-tx .ltx-status[data-state="error"] { color: var(--err, #b91c1c); }
+    #luxor-tx .ltx-status[data-state="warn"] { color: var(--warn, #b45309); }
+    #luxor-tx .ltx-table-wrap { overflow-x: auto; margin-top: 10px; }
+    #luxor-tx table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    #luxor-tx th, #luxor-tx td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line, #e7e5e4); vertical-align: top; }
+    #luxor-tx th { color: var(--muted, #57534e); font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
+    #luxor-tx td.num, #luxor-tx th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #luxor-tx td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; word-break: break-all; }
+    #luxor-tx .ltx-pager { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 0.88rem; }
+    #luxor-tx .ltx-curl { margin-top: 10px; }
+    #luxor-tx .ltx-curl pre { margin: 6px 0 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line, #e7e5e4); background: var(--card2, #fafaf9); color: var(--text, #1c1917); font-size: 0.8rem; white-space: pre-wrap; word-break: break-all; }
   </style>
-</head>
+  <style>
+    /* Bitcoin Mining & Luxor Pool dashboard (live Mempool.space mining data) */
+    #mining-dash { margin-top: 24px; --md-card: var(--card, #fff); --md-card2: var(--card2, #fafaf9); --md-line: var(--line, #e7e5e4); --md-text: var(--text, #1c1917); --md-muted: var(--muted, #57534e); --md-ok: var(--ok, #166534); --md-warn: var(--warn, #b45309); --md-err: var(--err, #b91c1c); --md-accent: var(--accent, #6c8cff); color: var(--md-text); }
+    #mining-dash .md-card { background: var(--md-card); border: 1px solid var(--md-line); border-radius: 14px; padding: 16px 18px; }
+    #mining-dash h2 { margin-top: 0; }
+    #mining-dash h3 { margin: 18px 0 8px; font-size: 1rem; }
+    #mining-dash .md-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    #mining-dash .md-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; border: 1px solid var(--md-line); background: var(--md-card2); color: var(--md-muted); }
+    #mining-dash .md-pill[data-state="live"] { color: var(--md-ok); border-color: var(--md-ok); }
+    #mining-dash .md-pill[data-state="partial"] { color: var(--md-warn); border-color: var(--md-warn); }
+    #mining-dash .md-pill[data-state="offline"] { color: var(--md-err); border-color: var(--md-err); }
+    #mining-dash .md-hint { margin: 6px 0 0; font-size: 0.85rem; color: var(--md-muted); }
+    #mining-dash .md-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    #mining-dash .md-stat { background: var(--md-card2); border: 1px solid var(--md-line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+    #mining-dash .md-stat span { display: block; font-size: 0.8rem; color: var(--md-muted); }
+    #mining-dash .md-stat strong { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    #mining-dash .md-stat strong[data-dir="up"] { color: var(--md-ok); }
+    #mining-dash .md-stat strong[data-dir="down"] { color: var(--md-err); }
+    #mining-dash .md-bar { position: relative; height: 14px; border-radius: 999px; background: var(--md-card2); border: 1px solid var(--md-line); overflow: hidden; margin: 4px 0 10px; }
+    #mining-dash .md-bar > div { height: 100%; width: 0; background: var(--md-accent); transition: width 0.4s ease; }
+    #mining-dash .md-table-wrap { overflow-x: auto; }
+    #mining-dash table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    #mining-dash th, #mining-dash td { text-align: left; padding: 6px; border-bottom: 1px solid var(--md-line); }
+    #mining-dash th { color: var(--md-muted); font-weight: 600; font-size: 0.8rem; }
+    #mining-dash td.num, #mining-dash th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #mining-dash tr[data-luxor="true"] td { font-weight: 700; background: rgba(108, 140, 255, 0.16); }
+    #mining-dash .md-stratum { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 8px; }
+    #mining-dash .md-stratum li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--md-card2); border: 1px solid var(--md-line); border-radius: 10px; padding: 8px 10px; }
+    #mining-dash .md-stratum .md-label { flex: 0 0 130px; font-size: 0.85rem; color: var(--md-muted); }
+    #mining-dash .md-stratum code { flex: 1 1 260px; font-size: 0.82rem; overflow-wrap: anywhere; }
+    #mining-dash button.md-btn { font: inherit; font-size: 0.85rem; cursor: pointer; border-radius: 8px; border: 1px solid var(--md-line); background: var(--md-card); color: var(--md-text); padding: 5px 12px; }
+    #mining-dash button.md-btn:hover { border-color: var(--md-accent); }
+    #mining-dash .md-err { color: var(--md-err); }
+  </style>
+  </head>
 <body>
   <main>
     <h1>MetaMask payment widget</h1>
-    <p class="lead">Embeddable <code>&lt;metamask-pay-widget&gt;</code> examples: inline USDC, MetaMask USD (mUSD), modal ETH, and a Snap-confirmed payment. Payments are signed and sent by the visitor's MetaMask wallet.</p>
+    <p class="lead">Send, swap, transfer, and receive in one place. <strong>Send</strong> covers the embeddable <code>&lt;metamask-pay-widget&gt;</code> examples (inline USDC, MetaMask USD (mUSD), modal ETH, and a Snap-confirmed payment), <strong>Swap</strong> opens the thirdweb swap &amp; bridge widget, <strong>Transfer</strong> moves ETH, USDC, or mUSD wallet to wallet, and <strong>Receive</strong> lists your public receiving addresses with the live Bitcoin / Mempool.space &amp; Luxor Pool tracker. Payments are signed and sent by the visitor's MetaMask wallet.</p>
+
+    <div class="flow-tabs" role="tablist" aria-label="Wallet flows">
+      <button type="button" class="flow-tab" role="tab" id="tab-send" aria-controls="panel-send" aria-selected="true" tabindex="0">Send</button>
+      <button type="button" class="flow-tab" role="tab" id="tab-swap" aria-controls="panel-swap" aria-selected="false" tabindex="-1">Swap</button>
+      <button type="button" class="flow-tab" role="tab" id="tab-transfer" aria-controls="panel-transfer" aria-selected="false" tabindex="-1">Transfer</button>
+      <button type="button" class="flow-tab" role="tab" id="tab-receive" aria-controls="panel-receive" aria-selected="false" tabindex="-1">Receive</button>
+    </div>
+
+    <div class="flow-panel" role="tabpanel" id="panel-send" aria-labelledby="tab-send">
 
     <div class="note">
       <strong>Saved wallet addresses (tap Copy to add to MetaMask Contacts):</strong>
       <div style="display:grid; gap:8px; margin:10px 0 14px;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <span><strong>Receiving wallet:</strong></span>
-          <code>0xbfe9af3ca746ca173266c2838cb3c62211af33a2</code>
-          <button type="button" onclick="navigator.clipboard.writeText('0xbfe9af3ca746ca173266c2838cb3c62211af33a2'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500);" style="font:inherit; padding:4px 10px; border-radius:6px; border:1px solid #d6d3d1; background:#fff; cursor:pointer;">Copy</button>
+          <code>0x796eD02C4476046371A31E89A07B6366FdC1F4CE</code>
+          <button type="button" onclick="navigator.clipboard.writeText('0x796eD02C4476046371A31E89A07B6366FdC1F4CE'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500);" style="font:inherit; padding:4px 10px; border-radius:6px; border:1px solid #d6d3d1; background:#fff; cursor:pointer;">Copy</button>
+          <span class="small">Base Mainnet (8453 / 0x2105) &middot; USDC <a href="https://basescan.org/address/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener noreferrer"><code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code></a> &middot; 6 decimals</span>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <span><strong>Source / reference wallet:</strong></span>
@@ -77,19 +213,20 @@
         </div>
       </div>
       <pre>&lt;script src="metamask-pay-widget.js"&gt;&lt;/script&gt;
-&lt;metamask-pay-widget recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2" token="USDC" amount="10000"&gt;&lt;/metamask-pay-widget&gt;</pre>
+&lt;metamask-pay-widget recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE" token="USDC" amount="10000"&gt;&lt;/metamask-pay-widget&gt;</pre>
     </div>
 
     <div class="grid">
       <section id="inline-usdc">
         <h2>Inline USDC payment</h2>
-        <p>Default token is USDC on Ethereum Mainnet. The amount can be edited.</p>
+        <p>Default token is native USDC on Base Mainnet (8453 / 0x2105): <a href="https://basescan.org/address/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener noreferrer"><code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code></a>, 6 decimals. The amount can be edited.</p>
         <metamask-pay-widget
           id="widget-usdc"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="USDC"
           amount="10000"
-          chain-id="0x1">
+          chain-id="0x2105"
+          usdc-contract="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913">
         </metamask-pay-widget>
       </section>
 
@@ -99,7 +236,7 @@
         <p>Pay with MetaMask USD (mUSD) on Ethereum Mainnet. The amount can be edited. mUSD is a token contract, not a wallet recipient.</p>
         <metamask-pay-widget
           id="widget-musd"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="MUSD"
           amount="100"
           chain-id="0x1">
@@ -115,9 +252,10 @@
         <p><code>modal="true"</code> shows a button that opens the payment dialog.</p>
         <metamask-pay-widget
           id="widget-eth"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="ETH"
           amount="0.05"
+          chain-id="0x2105"
           modal="true"
           label="Pay with ETH">
         </metamask-pay-widget>
@@ -128,9 +266,11 @@
         <p>With <code>snap-id</code>, the companion Snap asks for confirmation before the transaction is sent. Serve the Snap from <code>snap/</code> locally.</p>
         <metamask-pay-widget
           id="widget-snap"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="USDC"
           amount="25"
+          chain-id="0x2105"
+          usdc-contract="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
           snap-id="local:http://localhost:8080"
           theme="dark"
           label="Pay with Snap confirmation">
@@ -139,6 +279,9 @@
     </div>
 
 
+    </div>
+
+    <div class="flow-panel" role="tabpanel" id="panel-swap" aria-labelledby="tab-swap" hidden>
     <section id="thirdweb-swap" style="margin-top: 32px;">
       <h2>Swap &amp; Bridge (thirdweb)</h2>
       <p>Swap or bridge tokens directly before paying.</p>
@@ -153,6 +296,310 @@
         ></iframe>
       </div>
     </section>
+
+    </div>
+
+    <div class="flow-panel" role="tabpanel" id="panel-transfer" aria-labelledby="tab-transfer" hidden>
+    <section id="quick-transfer">
+      <h2>Transfer</h2>
+      <p>Quick wallet-to-wallet token transfer. USDC sent to the Coinbase receive address <code>0x796eD02C4476046371A31E89A07B6366FdC1F4CE</code> uses native USDC on Base Mainnet (8453 / 0x2105); mUSD uses Ethereum Mainnet. Pick a token, enter the destination wallet, set the amount, and confirm in MetaMask.</p>
+      <div class="flow-card">
+        <div class="flow-fields">
+          <div>
+            <label for="transfer-token">Token</label>
+            <select id="transfer-token">
+              <option value="USDC" selected>USDC</option>
+              <option value="ETH">ETH</option>
+              <option value="MUSD">mUSD (MetaMask USD)</option>
+              <option value="CUSTOM">Custom ERC-20</option>
+            </select>
+            <div class="custom-erc20" id="custom-erc20-fields" hidden style="margin-top:10px;">
+              <label for="custom-token-address">Contract address</label>
+              <input id="custom-token-address" type="text" spellcheck="false" autocomplete="off" placeholder="0x&hellip;">
+              <div style="display:grid; grid-template-columns: 1fr 110px; gap: 8px;">
+                <div>
+                  <label for="custom-token-symbol" style="margin-top:8px;">Token symbol (optional)</label>
+                  <input id="custom-token-symbol" type="text" spellcheck="false" autocomplete="off" placeholder="TOKEN" maxlength="20">
+                </div>
+                <div>
+                  <label for="custom-token-decimals" style="margin-top:8px;">Decimals</label>
+                  <input id="custom-token-decimals" type="number" min="0" max="18" step="1" inputmode="numeric" value="18">
+                </div>
+              </div>
+              <label for="custom-token-network" style="margin-top:8px;">Network</label>
+              <select id="custom-token-network">
+                <option value="0x2105" selected>Base Mainnet (8453 / 0x2105)</option>
+                <option value="0x1">Ethereum Mainnet (1 / 0x1)</option>
+              </select>
+              <div style="margin-top:10px;"><button type="button" class="mini-btn" id="custom-token-load">Load token metadata</button></div>
+              <p class="flow-hint" id="custom-token-status" role="status"></p>
+            </div>
+            <p class="flow-hint" id="transfer-token-info">USDC &middot; Base Mainnet (8453 / 0x2105) &middot; <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code> &middot; 6 decimals</p>
+          </div>
+          <div>
+            <label for="transfer-recipient">Destination wallet</label>
+            <input id="transfer-recipient" type="text" spellcheck="false" autocomplete="off" placeholder="0x&hellip;" value="0x796eD02C4476046371A31E89A07B6366FdC1F4CE">
+            <p class="flow-hint" id="transfer-recipient-status">Enter a 0x address with 40 hex characters.</p>
+          </div>
+        </div>
+        <div class="quick-fill">
+          <span>Use a saved receiving address:</span>
+          <button type="button" class="mini-btn" data-fill-recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE">0x796e&hellip;F4CE</button>
+          <button type="button" class="mini-btn" data-fill-recipient="0xc62d6e624beef04A2382DD9d07bEf15f2e190E92">0xc62d&hellip;0E92</button>
+        </div>
+        <metamask-pay-widget
+          id="widget-transfer"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
+          token="USDC"
+          chain-id="0x2105"
+          usdc-contract="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+          label="Transfer">
+        </metamask-pay-widget>
+      </div>
+    </section>
+    </div>
+
+    <div class="flow-panel" role="tabpanel" id="panel-receive" aria-labelledby="tab-receive" hidden>
+    <section id="receive">
+      <h2>Receive</h2>
+      <p>Public receiving addresses. Use Copy to share an address or add it to your wallet contacts. Never share a private key or seed phrase.</p>
+      <div class="flow-card">
+        <div class="recv-list">
+          <div class="recv-row"><span class="recv-kind">EVM</span><code>0xc62d6e624beef04A2382DD9d07bEf15f2e190E92</code><button type="button" class="mini-btn" data-copy="0xc62d6e624beef04A2382DD9d07bEf15f2e190E92">Copy</button><a class="mini-btn" href="https://etherscan.io/address/0xc62d6e624beef04A2382DD9d07bEf15f2e190E92" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Etherscan</a></div>
+          <div class="recv-row"><span class="recv-kind">EVM</span><code>0x796eD02C4476046371A31E89A07B6366FdC1F4CE</code><button type="button" class="mini-btn" data-copy="0x796eD02C4476046371A31E89A07B6366FdC1F4CE">Copy</button><a class="mini-btn" href="https://basescan.org/address/0x796eD02C4476046371A31E89A07B6366FdC1F4CE" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">BaseScan</a><span class="small">Coinbase receive &middot; Base Mainnet (8453 / 0x2105) &middot; USDC <a href="https://basescan.org/address/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener noreferrer"><code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code></a> &middot; 6 decimals</span></div>
+          <div class="recv-row"><span class="recv-kind">Bitcoin</span><a href="https://mempool.space/address/1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa" target="_blank" rel="noopener noreferrer"><code>1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa</code></a><button type="button" class="mini-btn" data-copy="1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa">Copy</button></div>
+          <div class="recv-row"><span class="recv-kind">Bitcoin</span><a href="https://mempool.space/address/1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM" target="_blank" rel="noopener noreferrer"><code>1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM</code></a><button type="button" class="mini-btn" data-copy="1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM">Copy</button></div>
+        </div>
+      </div>
+    </section>
+
+<section id="mempool-luxor">
+      <h2>Bitcoin / Mempool.space &amp; Luxor Pool</h2>
+      <p>Live confirmed balances and confirmed transaction counts for the watched Bitcoin addresses and the Luxor Mining Pool addresses, plus live Luxor pool stats from Mempool.space.</p>
+      <div class="btc-card">
+        <div class="btc-toolbar">
+          <p class="btc-status" id="btc-status" data-state="loading" role="status" aria-live="polite">Loading live Bitcoin data&hellip;</p>
+          <button type="button" class="btc-btn btc-btn-primary" id="btc-refresh">Refresh</button>
+        </div>
+
+        <div class="btc-ws-row">
+          <span class="ws-pill" id="btc-ws-status" data-state="reconnecting" role="status" aria-live="polite">Connecting&hellip;</span>
+          <span class="btc-ws-detail" id="btc-ws-detail">Live feed: <code>wss://mempool.space/api/v1/ws</code></span>
+        </div>
+
+        <h3 class="btc-sub">Network (live over WebSocket)</h3>
+        <div class="btc-stats" id="btc-stats">
+          <div class="btc-stat"><span>Latest block height</span><strong data-stat="height">&mdash;</strong></div>
+          <div class="btc-stat"><span>Fastest fee</span><strong data-stat="fastest">&mdash;</strong></div>
+          <div class="btc-stat"><span>Half hour fee</span><strong data-stat="halfHour">&mdash;</strong></div>
+          <div class="btc-stat"><span>Hour fee</span><strong data-stat="hour">&mdash;</strong></div>
+          <div class="btc-stat"><span>Mempool backlog</span><strong data-stat="mempool">&mdash;</strong></div>
+          <div class="btc-stat"><span>Difficulty adjustment</span><strong data-stat="difficulty">&mdash;</strong></div>
+        </div>
+
+        <h3 class="btc-sub">Projected mempool blocks</h3>
+        <div class="btc-stats" id="btc-mempool-blocks"><div class="btc-stat"><span>Mempool blocks</span><strong>&mdash;</strong></div></div>
+        <p class="btc-hint">Next blocks the mempool would fill, pushed live over the WebSocket (falls back to REST <code>/v1/fees/mempool-blocks</code>).</p>
+
+        <h3 class="btc-sub">Live address watch (WebSocket)</h3>
+        <div class="btc-watch-row">
+          <label for="btc-ws-address">Watch one address live:</label>
+          <select id="btc-ws-address"><option value="">None</option></select>
+        </div>
+        <p class="btc-hint">The free public WebSocket can track one Bitcoin address at a time. When that address gets a new mempool or confirmed transaction, its row in the tables below refreshes immediately. All other tracked addresses keep updating through REST.</p>
+        <p class="btc-status" id="btc-ws-address-status" role="status" aria-live="polite"></p>
+
+        <h3 class="btc-sub">Luxor Mining Pool stats</h3>
+        <div class="btc-stats" id="btc-pool-stats">
+          <div class="btc-stat"><span>Estimated hashrate</span><strong data-pool="hashrate">&mdash;</strong></div>
+          <div class="btc-stat"><span>Blocks (24h)</span><strong data-pool="blocks24h">&mdash;</strong></div>
+          <div class="btc-stat"><span>Blocks (1 week)</span><strong data-pool="blocks1w">&mdash;</strong></div>
+          <div class="btc-stat"><span>Avg block health</span><strong data-pool="health">&mdash;</strong></div>
+          <div class="btc-stat"><span>Total reward</span><strong data-pool="reward">&mdash;</strong></div>
+          <div class="btc-stat"><span>Blocks (all time)</span><strong data-pool="blocksAll">&mdash;</strong></div>
+        </div>
+        <p class="btc-hint btc-err" id="btc-pool-error" hidden></p>
+
+        <h3 class="btc-sub">Watched addresses</h3>
+        <div class="btc-table-wrap">
+          <table class="btc-table" id="btc-watched">
+            <thead><tr><th scope="col">Address</th><th scope="col">Confirmed balance</th><th scope="col">Confirmed txs</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <h3 class="btc-sub">Luxor Mining Pool addresses</h3>
+        <div class="btc-table-wrap">
+          <table class="btc-table" id="btc-luxor">
+            <thead><tr><th scope="col">Address</th><th scope="col">Confirmed balance</th><th scope="col">Confirmed txs</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="btc-api">
+          <label for="btc-api-base">Mempool Enterprise / Custom API Base URL</label>
+          <div class="btc-api-row">
+            <input id="btc-api-base" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://mempool.space/api">
+            <button type="button" class="btc-btn btc-btn-primary" id="btc-api-save">Save &amp; refresh</button>
+            <button type="button" class="btc-btn" id="btc-api-reset">Reset</button>
+          </div>
+          <p class="btc-hint">Default: <code>https://mempool.space/api</code>. Requests go to <code>&lt;base&gt;/address/&lt;addr&gt;</code> and <code>&lt;base&gt;/v1/mining/pool/luxor</code>. Saved in this browser only (localStorage). No API keys are used or stored. <a href="https://mempool.space/enterprise" target="_blank" rel="noopener noreferrer">About Mempool Enterprise</a></p>
+          <p class="btc-hint" id="btc-api-current"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="mining-dash" aria-labelledby="md-title">
+      <div class="md-card">
+        <h2 id="md-title">Bitcoin Mining &amp; Luxor Pool</h2>
+        <div class="md-toolbar">
+          <span class="md-pill" id="md-status" data-state="loading" role="status" aria-live="polite">Loading mining data&hellip;</span>
+          <button type="button" class="md-btn" id="md-refresh">Refresh mining data</button>
+        </div>
+        <p class="md-hint">Live, read-only Bitcoin mining data from the public Mempool.space API (<code>/v1/mining/pool/luxor</code>, <code>/v1/mining/pools/1w</code>, <code>/v1/difficulty-adjustment</code>). Updates on Refresh and whenever a new block arrives over the Mempool.space WebSocket. No API keys are used.</p>
+
+        <h3>Luxor Pool Live Stats</h3>
+        <div class="md-stats" id="md-pool-stats">
+          <div class="md-stat"><span>Estimated hashrate</span><strong data-md="hashrate">&mdash;</strong></div>
+          <div class="md-stat"><span>Pool rank (1 week)</span><strong data-md="rank">&mdash;</strong></div>
+          <div class="md-stat"><span>Pool share (1 week)</span><strong data-md="share">&mdash;</strong></div>
+          <div class="md-stat"><span>Blocks (24h)</span><strong data-md="blocks24h">&mdash;</strong></div>
+          <div class="md-stat"><span>Blocks (1 week)</span><strong data-md="blocks1w">&mdash;</strong></div>
+          <div class="md-stat"><span>Blocks (all time)</span><strong data-md="blocksAll">&mdash;</strong></div>
+          <div class="md-stat"><span>Pool health</span><strong data-md="health">&mdash;</strong></div>
+          <div class="md-stat"><span>All-time BTC rewards</span><strong data-md="reward">&mdash;</strong></div>
+        </div>
+        <p class="md-hint md-err" id="md-pool-error" hidden></p>
+
+        <h3>Top mining pools (last 1 week)</h3>
+        <div class="md-table-wrap">
+          <table id="md-leaderboard">
+            <thead><tr><th scope="col">Rank</th><th scope="col">Pool</th><th scope="col" class="num">Blocks (1w)</th><th scope="col" class="num">Share</th></tr></thead>
+            <tbody><tr><td colspan="4">Loading&hellip;</td></tr></tbody>
+          </table>
+        </div>
+        <p class="md-hint" id="md-leader-note"></p>
+
+        <h3>Bitcoin Difficulty Adjustment</h3>
+        <div class="md-bar" role="progressbar" id="md-diff-bar" aria-label="Difficulty epoch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="md-diff-fill"></div></div>
+        <div class="md-stats" id="md-diff-stats">
+          <div class="md-stat"><span>Epoch progress</span><strong data-md="diffProgress">&mdash;</strong></div>
+          <div class="md-stat"><span>Estimated retarget change</span><strong data-md="diffChange">&mdash;</strong></div>
+          <div class="md-stat"><span>Remaining blocks</span><strong data-md="diffRemaining">&mdash;</strong></div>
+          <div class="md-stat"><span>Estimated retarget time</span><strong data-md="diffDate">&mdash;</strong></div>
+          <div class="md-stat"><span>Average block time</span><strong data-md="diffAvg">&mdash;</strong></div>
+          <div class="md-stat"><span>Previous retarget</span><strong data-md="diffPrev">&mdash;</strong></div>
+        </div>
+        <p class="md-hint md-err" id="md-diff-error" hidden></p>
+
+        <h3>Luxor Stratum Connection Helper</h3>
+        <p class="md-hint">Read-only Luxor stratum endpoints for configuring mining hardware. Use your Luxor subaccount name as the worker username.</p>
+        <ul class="md-stratum" id="md-stratum">
+          <li><span class="md-label">Stratum V1 TLS</span><code>stratum+ssl://btc-tls.global.luxor.tech:443</code><button type="button" class="md-btn" data-md-copy="stratum+ssl://btc-tls.global.luxor.tech:443">Copy</button></li>
+          <li><span class="md-label">Stratum V1 TCP</span><code>stratum+tcp://btc.global.luxor.tech:700</code><button type="button" class="md-btn" data-md-copy="stratum+tcp://btc.global.luxor.tech:700">Copy</button></li>
+          <li><span class="md-label">Stratum V2</span><code>stratum2+tcp://btc.global.luxor.tech:3336/9bA1R6ivFffPEStQjve97aDYMeBbbyu4RHwzgTL56pntFzKyCpi</code><button type="button" class="md-btn" data-md-copy="stratum2+tcp://btc.global.luxor.tech:3336/9bA1R6ivFffPEStQjve97aDYMeBbbyu4RHwzgTL56pntFzKyCpi">Copy</button></li>
+        </ul>
+        <p class="md-hint" id="md-copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="luxor-tx" aria-labelledby="ltx-title">
+      <div class="ltx-card">
+        <h2 id="ltx-title">Luxor Transactions (Luxor Platform API v2)</h2>
+        <p class="ltx-hint">Read-only reporting from <code>GET {base}/v2/pool/transactions/{currency_type}</code> for your own Luxor Workspace subaccounts or site. Requires your Luxor Workspace API key. Luxor appends the latest data daily at 05:00 AM UTC.</p>
+
+        <div class="ltx-grid">
+          <div class="ltx-field">
+            <label for="ltx-key">Luxor Workspace API key</label>
+            <input id="ltx-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Luxor API key">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-base">Luxor API base URL (or local proxy)</label>
+            <input id="ltx-base" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://app.luxor.tech/api" value="https://app.luxor.tech/api">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-currency">Currency (currency_type)</label>
+            <select id="ltx-currency">
+              <option value="BTC" selected>BTC</option>
+              <option value="SC">SC</option>
+              <option value="ZEC">ZEC</option>
+              <option value="LTC">LTC</option>
+              <option value="DOGE">DOGE</option>
+              <option value="LTC_DOGE">LTC_DOGE</option>
+            </select>
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-start">Start date (start_date)</label>
+            <input id="ltx-start" type="date" required>
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-end">End date (end_date)</label>
+            <input id="ltx-end" type="date" required>
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-subaccounts">Subaccount names (optional)</label>
+            <input id="ltx-subaccounts" type="text" autocomplete="off" spellcheck="false" placeholder="subaccount_names">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-site">Site ID (optional)</label>
+            <input id="ltx-site" type="text" autocomplete="off" spellcheck="false" placeholder="site_id">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-type">Transaction type (optional)</label>
+            <select id="ltx-type">
+              <option value="" selected>All</option>
+              <option value="credit">credit</option>
+              <option value="debit">debit</option>
+            </select>
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-page">Page number</label>
+            <input id="ltx-page" type="number" min="1" step="1" value="1">
+          </div>
+          <div class="ltx-field">
+            <label for="ltx-size">Page size (max 5000)</label>
+            <input id="ltx-size" type="number" min="1" max="5000" step="1" value="100">
+          </div>
+        </div>
+
+        <div class="ltx-actions">
+          <button type="button" class="primary btc-btn-primary" id="ltx-fetch">Fetch transactions</button>
+          <button type="button" id="ltx-copy-curl">Copy curl</button>
+          <button type="button" id="ltx-clear-key">Clear key</button>
+          <label class="ltx-check"><input type="checkbox" id="ltx-remember"> Keep key for this tab only (sessionStorage)</label>
+        </div>
+        <p class="ltx-hint">The key is sent only as <code>Authorization: Bearer &lt;token&gt;</code> to the base URL above. It is kept in memory, or in <code>sessionStorage</code> for this tab if you tick the box. It is never written to <code>localStorage</code>, never put in the URL, and never included in the copied curl command.</p>
+        <p class="ltx-status" id="ltx-status" role="status" aria-live="polite">Enter your Luxor API key and press Fetch transactions.</p>
+        <div class="ltx-curl" id="ltx-curl-wrap" hidden>
+          <span class="ltx-hint">Equivalent curl (placeholder key):</span>
+          <pre id="ltx-curl"></pre>
+        </div>
+
+        <div class="ltx-table-wrap">
+          <table id="ltx-table">
+            <thead><tr>
+              <th scope="col">Date / time</th>
+              <th scope="col">Subaccount</th>
+              <th scope="col">Address name</th>
+              <th scope="col">Category</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col" class="num">USD equivalent</th>
+              <th scope="col">Transaction ID</th>
+            </tr></thead>
+            <tbody id="ltx-tbody"><tr><td colspan="8">No transactions loaded yet.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="ltx-pager">
+          <button type="button" id="ltx-prev" disabled>Prev</button>
+          <span id="ltx-pageinfo">Page &mdash;</span>
+          <button type="button" id="ltx-next" disabled>Next</button>
+        </div>
+      </div>
+    </section>
+
+
+    </div>
 
     <div class="log-head">
       <h2>Event log</h2>
@@ -178,6 +625,1444 @@
         log.textContent = "";
         first = false;
       });
+    })();
+  </script>
+<script>
+    /* Bitcoin / Mempool.space & Luxor Pool tracker. Public read-only API calls; no keys or secrets. */
+    (function () {
+      "use strict";
+      var DEFAULT_API_BASE = "https://mempool.space/api";
+      var STORAGE_KEY = "mempoolApiBase";
+      var EXPLORER = "https://mempool.space/address/";
+      var WATCHED = ["1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa", "1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM"];
+      var LUXOR = ["1MkCDCzHpBsYQivp8MxjY5AkTGG1f2baoe", "39bitUyBcUu3y3hRTtYprKbTp712t4ZWqK", "32BfKjhByDSxx3BM5vUkQ3NQq9csZR6nt6"];
+      var TIMEOUT_MS = 20000;
+      var WS_WATCH_KEY = "mempoolWsWatchAddress";
+
+      var statusEl = document.getElementById("btc-status");
+      var refreshBtn = document.getElementById("btc-refresh");
+      var poolErrorEl = document.getElementById("btc-pool-error");
+      var inputEl = document.getElementById("btc-api-base");
+      var currentEl = document.getElementById("btc-api-current");
+      if (!statusEl || !refreshBtn || !inputEl) return;
+
+      var requestSeq = 0;
+
+      function normalizeBase(value) {
+        var s = String(value === undefined || value === null ? "" : value).trim().replace(/\/+$/, "");
+        if (!s) return null;
+        var u;
+        try { u = new URL(s); } catch (e) { return null; }
+        if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+        if (u.username || u.password || u.search || u.hash) return null;
+        return s;
+      }
+
+      function readStoredBase() {
+        try {
+          var stored = normalizeBase(window.localStorage.getItem(STORAGE_KEY));
+          return stored || DEFAULT_API_BASE;
+        } catch (e) { return DEFAULT_API_BASE; }
+      }
+
+      function writeStoredBase(base) {
+        try {
+          if (base === DEFAULT_API_BASE) window.localStorage.removeItem(STORAGE_KEY);
+          else window.localStorage.setItem(STORAGE_KEY, base);
+        } catch (e) { /* storage unavailable: keep the value for this page view only */ }
+      }
+
+      var apiBase = readStoredBase();
+
+      function setStatus(state, text) {
+        statusEl.setAttribute("data-state", state);
+        statusEl.textContent = text;
+      }
+
+      function groupThousands(digits) {
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+
+      function formatBtc(sats) {
+        var v;
+        try { v = BigInt(sats); } catch (e) { return "\u2014"; }
+        var neg = v < 0n;
+        if (neg) v = -v;
+        var whole = (v / 100000000n).toString();
+        var frac = (v % 100000000n).toString().padStart(8, "0");
+        return (neg ? "-" : "") + groupThousands(whole) + "." + frac + " BTC";
+      }
+
+      function formatCount(n) {
+        var v = Number(n);
+        if (!isFinite(v)) return "\u2014";
+        return v.toLocaleString("en-US");
+      }
+
+      function formatHashrate(hs) {
+        var v = Number(hs);
+        if (!isFinite(v) || v <= 0) return "\u2014";
+        return (v / 1e18).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EH/s";
+      }
+
+      function formatShare(x) {
+        var v = Number(x);
+        if (!isFinite(v)) return "";
+        return (v * 100).toFixed(1) + "% share";
+      }
+
+      function fetchJson(url) {
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, TIMEOUT_MS) : null;
+        return fetch(url, { cache: "no-store", signal: controller ? controller.signal : undefined })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .catch(function (err) {
+            if (err && err.name === "AbortError") throw new Error("timed out");
+            throw err;
+          })
+          .then(function (data) { if (timer) clearTimeout(timer); return data; },
+                function (err) { if (timer) clearTimeout(timer); throw err; });
+      }
+
+      function fetchText(url) {
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, TIMEOUT_MS) : null;
+        return fetch(url, { cache: "no-store", signal: controller ? controller.signal : undefined })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.text();
+          })
+          .catch(function (err) {
+            if (err && err.name === "AbortError") throw new Error("timed out");
+            throw err;
+          })
+          .then(function (data) { if (timer) clearTimeout(timer); return data; },
+                function (err) { if (timer) clearTimeout(timer); throw err; });
+      }
+
+      function errorText(err) {
+        var msg = err && err.message ? err.message : String(err);
+        if (/failed to fetch|networkerror|load failed/i.test(msg)) msg = "network or CORS error";
+        return msg;
+      }
+
+      function makeAddressRow(addr) {
+        var tr = document.createElement("tr");
+        tr.setAttribute("data-address", addr);
+        var tdAddr = document.createElement("td");
+        var a = document.createElement("a");
+        a.href = EXPLORER + encodeURIComponent(addr);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        var code = document.createElement("code");
+        code.textContent = addr;
+        a.appendChild(code);
+        tdAddr.appendChild(a);
+        var tdBal = document.createElement("td");
+        tdBal.className = "num";
+        tdBal.setAttribute("data-field", "balance");
+        tdBal.textContent = "\u2014";
+        var tdTx = document.createElement("td");
+        tdTx.className = "num";
+        tdTx.setAttribute("data-field", "txcount");
+        tdTx.textContent = "\u2014";
+        tr.appendChild(tdAddr); tr.appendChild(tdBal); tr.appendChild(tdTx);
+        return tr;
+      }
+
+      function fillTable(tableId, addresses) {
+        var tbody = document.querySelector("#" + tableId + " tbody");
+        tbody.textContent = "";
+        addresses.forEach(function (addr) { tbody.appendChild(makeAddressRow(addr)); });
+      }
+
+      function rowFor(addr) {
+        return document.querySelector('#mempool-luxor tr[data-address="' + addr + '"]');
+      }
+
+      function renderAddress(addr, data) {
+        var row = rowFor(addr);
+        if (!row) return;
+        var cs = data && data.chain_stats;
+        var bal = row.querySelector('[data-field="balance"]');
+        var tx = row.querySelector('[data-field="txcount"]');
+        if (!cs || cs.funded_txo_sum === undefined || cs.spent_txo_sum === undefined) throw new Error("unexpected response");
+        var confirmed;
+        try { confirmed = BigInt(cs.funded_txo_sum) - BigInt(cs.spent_txo_sum); } catch (e) { throw new Error("unexpected response"); }
+        bal.className = "num";
+        bal.textContent = formatBtc(confirmed);
+        tx.className = "num";
+        tx.textContent = formatCount(cs.tx_count);
+      }
+
+      function renderAddressError(addr, err) {
+        var row = rowFor(addr);
+        if (!row) return;
+        var bal = row.querySelector('[data-field="balance"]');
+        var tx = row.querySelector('[data-field="txcount"]');
+        bal.className = "num btc-err";
+        bal.textContent = "Unavailable (" + errorText(err) + ")";
+        tx.className = "num";
+        tx.textContent = "\u2014";
+      }
+
+      function setPool(name, text) {
+        var el = document.querySelector('#btc-pool-stats [data-pool="' + name + '"]');
+        if (el) el.textContent = text;
+      }
+
+      function renderPool(data) {
+        if (!data || !data.blockCount) throw new Error("unexpected response");
+        var bc = data.blockCount || {};
+        var bs = data.blockShare || {};
+        setPool("hashrate", formatHashrate(data.estimatedHashrate));
+        setPool("blocks24h", formatCount(bc["24h"]) + (bs["24h"] !== undefined ? " (" + formatShare(bs["24h"]) + ")" : ""));
+        setPool("blocks1w", formatCount(bc["1w"]) + (bs["1w"] !== undefined ? " (" + formatShare(bs["1w"]) + ")" : ""));
+        var health = Number(data.avgBlockHealth);
+        setPool("health", isFinite(health) ? health.toFixed(2) + "%" : "\u2014");
+        setPool("reward", data.totalReward !== undefined && data.totalReward !== null ? formatBtc(data.totalReward) : "\u2014");
+        setPool("blocksAll", formatCount(bc.all) + (bs.all !== undefined ? " (" + formatShare(bs.all) + ")" : ""));
+      }
+
+      function clearPool() {
+        ["hashrate", "blocks24h", "blocks1w", "health", "reward", "blocksAll"].forEach(function (k) { setPool(k, "\u2014"); });
+      }
+
+      function updateCurrentLabel() {
+        currentEl.textContent = "Currently using: " + apiBase + (apiBase === DEFAULT_API_BASE ? " (default)" : " (custom)");
+        inputEl.value = apiBase;
+      }
+
+      function load() {
+        var seq = ++requestSeq;
+        var base = apiBase;
+        refreshBtn.disabled = true;
+        setStatus("loading", "Loading live Bitcoin data from " + base + "\u2026");
+        poolErrorEl.hidden = true;
+
+        var addresses = WATCHED.concat(LUXOR);
+        var jobs = addresses.map(function (addr) {
+          return fetchJson(base + "/address/" + encodeURIComponent(addr)).then(
+            function (data) { return { addr: addr, ok: true, data: data }; },
+            function (err) { return { addr: addr, ok: false, err: err }; }
+          );
+        });
+        var netJobs = [];
+        function netJob(name, p, ok, fail) {
+          netJobs.push(p.then(function (d) { return { name: name, ok: true, d: d, apply: ok }; }, function (e) { return { name: name, ok: false, e: e, fail: fail }; }));
+        }
+        function wsCovers(key) { return wsLive && wsHas[key]; }
+        netJob("height", fetchText(base + "/blocks/tip/height"), function (t) {
+          var n = parseInt(String(t).trim(), 10);
+          if (!isFinite(n)) throw new Error("unexpected response");
+          if (!wsCovers("height")) setNetStat("height", groupThousands(String(n)));
+        }, function () { if (!wsCovers("height")) setNetStat("height", "Unavailable", true); });
+        netJob("fees", fetchJson(base + "/v1/fees/recommended"), function (f) {
+          if (!wsCovers("fees")) applyFees(f);
+        }, function () { if (!wsCovers("fees")) ["fastest", "halfHour", "hour"].forEach(function (k) { setNetStat(k, "Unavailable", true); }); });
+        netJob("mempool", fetchJson(base + "/mempool"), function (m) {
+          if (!wsCovers("mempool")) {
+            var vb = Number(m.vsize);
+            setNetStat("mempool", formatCount(m.count) + " txs \u00b7 " + (isFinite(vb) ? (vb / 1e6).toFixed(2) + " MvB" : "\u2014"));
+          }
+        }, function () { if (!wsCovers("mempool")) setNetStat("mempool", "Unavailable", true); });
+        netJob("mempoolBlocks", fetchJson(base + "/v1/fees/mempool-blocks"), function (mb) {
+          if (!wsCovers("mempoolBlocks")) renderMempoolBlocks(mb);
+        }, function () { if (!wsCovers("mempoolBlocks")) renderMempoolBlocks(null); });
+        netJob("difficulty", fetchJson(base + "/v1/difficulty-adjustment"), function (d) {
+          if (!wsCovers("difficulty")) applyDifficulty(d);
+        }, function () { if (!wsCovers("difficulty")) setNetStat("difficulty", "Unavailable", true); });
+
+        var poolJob = fetchJson(base + "/v1/mining/pool/luxor").then(
+          function (data) { return { ok: true, data: data }; },
+          function (err) { return { ok: false, err: err }; }
+        );
+
+        return Promise.all([Promise.all(jobs), poolJob, Promise.all(netJobs)]).then(function (results) {
+          if (seq !== requestSeq) return;
+          var failures = 0;
+          var total = addresses.length + 1 + results[2].length;
+          results[2].forEach(function (r) {
+            try {
+              if (!r.ok) throw r.e;
+              r.apply(r.d);
+            } catch (err) {
+              failures++;
+              if (r.fail) r.fail(err);
+            }
+          });
+          results[0].forEach(function (r) {
+            try {
+              if (!r.ok) throw r.err;
+              renderAddress(r.addr, r.data);
+            } catch (err) {
+              failures++;
+              renderAddressError(r.addr, err);
+            }
+          });
+          try {
+            if (!results[1].ok) throw results[1].err;
+            renderPool(results[1].data);
+          } catch (err) {
+            failures++;
+            clearPool();
+            poolErrorEl.hidden = false;
+            poolErrorEl.textContent = "Luxor pool stats unavailable (" + errorText(err) + ").";
+          }
+          var when = new Date().toLocaleTimeString();
+          if (failures === 0) setStatus("ok", "Updated " + when + " from " + base);
+          else if (failures === total) setStatus("error", "Could not load Bitcoin data from " + base + " (" + failures + " of " + total + " requests failed). Check the API base URL or your connection, then Refresh.");
+          else setStatus("partial", "Updated " + when + " from " + base + " with " + failures + " of " + total + " requests failed.");
+          refreshBtn.disabled = false;
+        });
+      }
+
+      fillTable("btc-watched", WATCHED);
+      fillTable("btc-luxor", LUXOR);
+      updateCurrentLabel();
+
+      refreshBtn.addEventListener("click", function () { load(); });
+
+      function applyInput() {
+        var raw = inputEl.value.trim();
+        var next = raw ? normalizeBase(raw) : DEFAULT_API_BASE;
+        if (!next) {
+          setStatus("error", "Enter a valid http(s) API base URL, for example https://mempool.space/api.");
+          return;
+        }
+        var baseChanged = next !== apiBase;
+        apiBase = next;
+        writeStoredBase(apiBase);
+        updateCurrentLabel();
+        if (baseChanged) reconnectForBase();
+        load();
+      }
+
+      document.getElementById("btc-api-save").addEventListener("click", applyInput);
+      inputEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); applyInput(); } });
+      document.getElementById("btc-api-reset").addEventListener("click", function () {
+        var baseChanged = apiBase !== DEFAULT_API_BASE;
+        apiBase = DEFAULT_API_BASE;
+        writeStoredBase(apiBase);
+        updateCurrentLabel();
+        if (baseChanged) reconnectForBase();
+        load();
+      });
+
+      /* Live Mempool.space WebSocket (public, no key). REST loading above stays as fallback.
+         Luxor pool stats and multi-address balances stay on REST. */
+      var wsLive = false;
+      var wsHas = { height: false, fees: false, mempool: false, mempoolBlocks: false, difficulty: false };
+      var ws = null;
+      var wsAttempt = 0;
+      var wsReconnectTimer = null;
+      var wsStaleTimer = null;
+      var wsManualClose = false;
+      var wsLastMessage = 0;
+      var watchAddress = "";
+      var wsStatusEl = document.getElementById("btc-ws-status");
+      var wsDetailEl = document.getElementById("btc-ws-detail");
+      var watchSelect = document.getElementById("btc-ws-address");
+      var watchStatusEl = document.getElementById("btc-ws-address-status");
+      var ALL_TRACKED = WATCHED.map(function (a) { return { addr: a, label: "Watched" }; })
+        .concat(LUXOR.map(function (a) { return { addr: a, label: "Luxor Mining Pool" }; }));
+
+      function setNetStat(name, text, bad) {
+        var el = document.querySelector('#btc-stats [data-stat="' + name + '"]');
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = bad ? "#b91c1c" : "";
+      }
+
+      function applyFees(f) {
+        if (!f || f.fastestFee === undefined) throw new Error("unexpected response");
+        setNetStat("fastest", formatCount(f.fastestFee) + " sat/vB");
+        setNetStat("halfHour", formatCount(f.halfHourFee) + " sat/vB");
+        setNetStat("hour", formatCount(f.hourFee) + " sat/vB");
+      }
+
+      function applyDifficulty(d) {
+        if (!d || d.difficultyChange === undefined) throw new Error("unexpected response");
+        var ch = Number(d.difficultyChange);
+        var prog = Number(d.progressPercent);
+        var txt = (isFinite(ch) ? (ch > 0 ? "+" : "") + ch.toFixed(2) + "%" : "\u2014") + " est. \u00b7 " +
+          (isFinite(prog) ? prog.toFixed(1) + "% through epoch" : "\u2014") + " \u00b7 " + formatCount(d.remainingBlocks) + " blocks left";
+        setNetStat("difficulty", txt);
+      }
+
+      function renderMempoolBlocks(list) {
+        var box = document.getElementById("btc-mempool-blocks");
+        if (!box) return;
+        box.textContent = "";
+        if (!Array.isArray(list) || !list.length) {
+          var empty = document.createElement("div"); empty.className = "btc-stat";
+          var k0 = document.createElement("span"); k0.textContent = "Mempool blocks";
+          var v0 = document.createElement("strong"); v0.textContent = list === null ? "Unavailable" : "Empty";
+          if (list === null) v0.className = "btc-err";
+          empty.appendChild(k0); empty.appendChild(v0); box.appendChild(empty);
+          return;
+        }
+        list.slice(0, 8).forEach(function (b, i) {
+          var card = document.createElement("div"); card.className = "btc-stat";
+          var k = document.createElement("span");
+          k.textContent = i === 0 ? "Next block" : "Mempool block +" + i;
+          if (i === list.length - 1 && i > 0) k.textContent = "Remaining backlog";
+          var v = document.createElement("strong");
+          var vs = Number(b.blockVSize);
+          var med = Number(b.medianFee);
+          v.textContent = formatCount(b.nTx) + " txs \u00b7 " + (isFinite(vs) ? (vs / 1e6).toFixed(2) + " MvB" : "\u2014") + (isFinite(med) ? " \u00b7 median " + med.toFixed(2) + " sat/vB" : "");
+          card.appendChild(k); card.appendChild(v); box.appendChild(card);
+        });
+      }
+
+      function setWatchStatus(state, text) {
+        if (!watchStatusEl) return;
+        watchStatusEl.setAttribute("data-state", state || "");
+        watchStatusEl.textContent = text || "";
+      }
+
+      function wsUrlFromBase(base) {
+        try {
+          var u = new URL(base);
+          u.protocol = u.protocol === "http:" ? "ws:" : "wss:";
+          var path = u.pathname.replace(/\/+$/, "");
+          if (!/\/v1\/ws$/.test(path)) path += "/v1/ws";
+          u.pathname = path;
+          u.search = ""; u.hash = "";
+          return u.toString();
+        } catch (e) {
+          return "wss://mempool.space/api/v1/ws";
+        }
+      }
+
+      function setWsStatus(state, label, detail) {
+        if (!wsStatusEl) return;
+        wsStatusEl.setAttribute("data-state", state);
+        wsStatusEl.textContent = label;
+        if (wsDetailEl && detail) wsDetailEl.textContent = detail;
+      }
+
+      function isTracked(addr) {
+        return ALL_TRACKED.some(function (item) { return item.addr === addr; });
+      }
+
+      function refreshWatchOptions() {
+        if (!watchSelect) return;
+        var current = watchAddress;
+        watchSelect.textContent = "";
+        var none = document.createElement("option");
+        none.value = ""; none.textContent = "None";
+        watchSelect.appendChild(none);
+        ALL_TRACKED.forEach(function (item) {
+          var o = document.createElement("option");
+          o.value = item.addr;
+          o.textContent = item.addr + " (" + item.label + ")";
+          watchSelect.appendChild(o);
+        });
+        if (current && !isTracked(current)) current = "";
+        watchSelect.value = current;
+        watchAddress = current;
+      }
+
+      function sendWatch() {
+        if (!ws || ws.readyState !== 1 || !watchAddress) return;
+        try { ws.send(JSON.stringify({ "track-address": watchAddress })); } catch (e) {}
+      }
+
+      function markLive() {
+        wsLive = true;
+        wsAttempt = 0;
+        setWsStatus("live", "WebSocket Live", "Streaming from " + wsUrlFromBase(apiBase));
+      }
+
+      function applyWsBlock(block) {
+        if (!block || block.height === undefined) return;
+        var n = Number(block.height);
+        if (!isFinite(n)) return;
+        wsHas.height = true;
+        setNetStat("height", groupThousands(String(n)));
+      }
+
+      function handleWsMessage(msg) {
+        if (!msg || typeof msg !== "object") return;
+        wsLastMessage = Date.now();
+        if (!wsLive) markLive();
+
+        if (Array.isArray(msg.blocks) && msg.blocks.length) {
+          var best = msg.blocks[0];
+          msg.blocks.forEach(function (b) { if (b && Number(b.height) > Number(best.height)) best = b; });
+          applyWsBlock(best);
+        }
+        if (msg.block) applyWsBlock(msg.block);
+
+        if (msg.fees && msg.fees.fastestFee !== undefined) {
+          wsHas.fees = true;
+          try { applyFees(msg.fees); } catch (e) {}
+        }
+        if (msg.da && msg.da.difficultyChange !== undefined) {
+          wsHas.difficulty = true;
+          try { applyDifficulty(msg.da); } catch (e) {}
+        }
+        if (Array.isArray(msg["mempool-blocks"])) {
+          wsHas.mempoolBlocks = true;
+          renderMempoolBlocks(msg["mempool-blocks"]);
+        }
+        if (msg.mempoolInfo && msg.mempoolInfo.size !== undefined) {
+          var count = msg.mempoolInfo.size;
+          var vsize = null;
+          if (Array.isArray(msg["mempool-blocks"])) {
+            vsize = msg["mempool-blocks"].reduce(function (sum, b) { return sum + (Number(b.blockVSize) || 0); }, 0);
+          } else if (msg.mempoolInfo.bytes !== undefined) {
+            vsize = Number(msg.mempoolInfo.bytes);
+          }
+          wsHas.mempool = true;
+          setNetStat("mempool", formatCount(count) + " txs \u00b7 " + (vsize !== null && isFinite(vsize) ? (vsize / 1e6).toFixed(2) + " MvB" : "\u2014"));
+        }
+
+        var touched = msg["address-transactions"] || msg["block-transactions"] || msg["address-removed-transactions"];
+        if (watchAddress && touched) {
+          var watched = watchAddress;
+          setWatchStatus("ok", "Live update for " + watched + " at " + new Date().toLocaleTimeString() + ". Refreshing its balance\u2026");
+          fetchJson(apiBase + "/address/" + encodeURIComponent(watched)).then(
+            function (d) { try { renderAddress(watched, d); } catch (e) { renderAddressError(watched, e); } },
+            function (e) { renderAddressError(watched, e); }
+          );
+        }
+      }
+
+      function clearStaleTimer() { if (wsStaleTimer) { clearInterval(wsStaleTimer); wsStaleTimer = null; } }
+
+      function scheduleReconnect() {
+        if (wsReconnectTimer || wsManualClose) return;
+        wsLive = false;
+        var delay = Math.min(30000, 1000 * Math.pow(2, wsAttempt));
+        wsAttempt++;
+        setWsStatus("reconnecting", "Reconnecting\u2026", "WebSocket disconnected. REST refresh continues as fallback. Retrying in " + Math.round(delay / 1000) + "s.");
+        wsReconnectTimer = setTimeout(function () { wsReconnectTimer = null; connectWs(); }, delay);
+      }
+
+      function connectWs() {
+        if (typeof WebSocket !== "function") {
+          wsLive = false;
+          setWsStatus("fallback", "REST Fallback", "This browser has no WebSocket support. Using REST refresh.");
+          return;
+        }
+        if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+        if (ws) {
+          wsManualClose = true;
+          try { ws.close(); } catch (e) {}
+          wsManualClose = false;
+          ws = null;
+        }
+        clearStaleTimer();
+        var url = wsUrlFromBase(apiBase);
+        var sock;
+        try { sock = new WebSocket(url); }
+        catch (e) {
+          setWsStatus("fallback", "REST Fallback", "Could not open the WebSocket. Using REST refresh.");
+          scheduleReconnect();
+          return;
+        }
+        ws = sock;
+        if (!wsLive) setWsStatus("reconnecting", wsAttempt ? "Reconnecting\u2026" : "Connecting\u2026", "Connecting to " + url);
+        sock.onopen = function () {
+          if (ws !== sock) return;
+          try {
+            sock.send(JSON.stringify({ action: "want", data: ["blocks", "stats", "mempool-blocks"] }));
+          } catch (e) {}
+          sendWatch();
+          markLive();
+          wsLastMessage = Date.now();
+          clearStaleTimer();
+          wsStaleTimer = setInterval(function () {
+            if (ws === sock && Date.now() - wsLastMessage > 90000) {
+              try { sock.close(); } catch (e) {}
+            }
+          }, 15000);
+        };
+        sock.onmessage = function (ev) {
+          if (ws !== sock) return;
+          var data = ev.data;
+          if (typeof data !== "string") return;
+          var msg;
+          try { msg = JSON.parse(data); } catch (e) { return; }
+          handleWsMessage(msg);
+        };
+        sock.onerror = function () { /* close handler drives reconnect */ };
+        sock.onclose = function () {
+          if (ws !== sock) return;
+          ws = null;
+          wsLive = false;
+          clearStaleTimer();
+          if (wsManualClose) return;
+          setWsStatus("fallback", "REST Fallback", "WebSocket disconnected. REST refresh continues as fallback.");
+          scheduleReconnect();
+          load();
+        };
+      }
+
+      function reconnectForBase() {
+        wsHas = { height: false, fees: false, mempool: false, mempoolBlocks: false, difficulty: false };
+        wsAttempt = 0;
+        connectWs();
+      }
+
+      refreshWatchOptions();
+      try {
+        var savedWatch = window.localStorage.getItem(WS_WATCH_KEY);
+        if (savedWatch && isTracked(savedWatch)) {
+          watchAddress = savedWatch;
+          refreshWatchOptions();
+        }
+      } catch (e) { /* storage unavailable */ }
+      if (watchSelect) {
+        watchSelect.addEventListener("change", function () {
+          var v = watchSelect.value;
+          watchAddress = v && isTracked(v) ? v : "";
+          try {
+            if (watchAddress) window.localStorage.setItem(WS_WATCH_KEY, watchAddress);
+            else window.localStorage.removeItem(WS_WATCH_KEY);
+          } catch (e) { /* storage unavailable */ }
+          if (watchAddress) {
+            if (ws && ws.readyState === 1) {
+              try { ws.send(JSON.stringify({ "track-addresses": [watchAddress] })); } catch (e) {}
+            }
+            setWatchStatus("ok", "Watching " + watchAddress + " live (one address at a time).");
+          } else {
+            if (ws && ws.readyState === 1) {
+              try { ws.send(JSON.stringify({ "track-addresses": [] })); } catch (e) {}
+            }
+            setWatchStatus("", "Live address watch off.");
+          }
+        });
+      }
+
+      load();
+      connectWs();
+    })();
+  </script>
+  <script>
+    /* Send / Swap / Transfer / Receive tabs, Transfer token + recipient controls, Receive copy buttons. */
+    (function () {
+      "use strict";
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.flow-tab[role="tab"]'));
+      if (!tabs.length) return;
+
+      function selectTab(tab, focus) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+          var panel = document.getElementById(t.getAttribute("aria-controls"));
+          if (panel) panel.hidden = !on;
+        });
+        if (focus) tab.focus();
+        try { history.replaceState(null, "", "#" + tab.id.replace(/^tab-/, "")); } catch (e) {}
+      }
+
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener("click", function () { selectTab(tab, false); });
+        tab.addEventListener("keydown", function (e) {
+          var next = null;
+          if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+          else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+          else if (e.key === "Home") next = tabs[0];
+          else if (e.key === "End") next = tabs[tabs.length - 1];
+          if (next) { e.preventDefault(); selectTab(next, true); }
+        });
+      });
+
+      var fromHash = (location.hash || "").replace(/^#/, "").toLowerCase();
+      var initial = document.getElementById("tab-" + fromHash);
+      if (initial && tabs.indexOf(initial) !== -1) selectTab(initial, false);
+
+      /* Transfer */
+      var tokenSel = document.getElementById("transfer-token");
+      var recipientInput = document.getElementById("transfer-recipient");
+      var recipientStatus = document.getElementById("transfer-recipient-status");
+      var tokenInfo = document.getElementById("transfer-token-info");
+      var transferWidget = document.getElementById("widget-transfer");
+      var COINBASE_RECEIVE = "0x796eD02C4476046371A31E89A07B6366FdC1F4CE";
+      var BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+      var ETH_USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+      function isCoinbaseReceive(addr) {
+        return String(addr || "").trim().toLowerCase() === COINBASE_RECEIVE.toLowerCase();
+      }
+      /* USDC to the Coinbase receive address goes out as native USDC on Base Mainnet (0x2105). */
+      function syncTransferChain() {
+        if (!transferWidget) return;
+        var t = tokenSel ? tokenSel.value : "USDC";
+        var rcpt = recipientInput ? recipientInput.value.trim() : "";
+        if (t === "CUSTOM") {
+          syncCustomNetwork();
+          return;
+        }
+        if (customNet) customNet.disabled = false;
+        if (t !== "MUSD" && isCoinbaseReceive(rcpt)) {
+          transferWidget.setAttribute("chain-id", "0x2105");
+          transferWidget.setAttribute("usdc-contract", BASE_USDC);
+        } else {
+          transferWidget.setAttribute("chain-id", "0x1");
+          transferWidget.removeAttribute("usdc-contract");
+        }
+      }
+      function tokenInfoText(t) {
+        if (t === "USDC") {
+          var rcpt = recipientInput ? recipientInput.value.trim() : "";
+          if (isCoinbaseReceive(rcpt)) return "USDC \u00b7 Base Mainnet (8453 / 0x2105) \u00b7 " + BASE_USDC + " \u00b7 6 decimals";
+          return "USDC \u00b7 Ethereum Mainnet \u00b7 " + ETH_USDC + " \u00b7 6 decimals";
+        }
+        if (t === "ETH") {
+          var r2 = recipientInput ? recipientInput.value.trim() : "";
+          return isCoinbaseReceive(r2) ? "ETH \u00b7 native Ether \u00b7 18 decimals \u00b7 Base Mainnet (8453 / 0x2105)" : "ETH \u00b7 native Ether \u00b7 18 decimals";
+        }
+        if (t === "CUSTOM") return customInfoText();
+        return "mUSD (MetaMask USD) · 0xacA92E438df0B2401fF60dA7E4337B687a2435DA · 6 decimals · Ethereum Mainnet";
+      }
+      function refreshTokenInfo() {
+        if (!tokenInfo) return;
+        var t = tokenSel ? tokenSel.value : "USDC";
+        if (t !== "USDC" && t !== "ETH" && t !== "MUSD" && t !== "CUSTOM") t = "USDC";
+        applyCustomToken();
+        tokenInfo.textContent = tokenInfoText(t);
+        syncTransferChain();
+      }
+
+      if (tokenSel && transferWidget) {
+        tokenSel.addEventListener("change", function () {
+          var t = tokenSel.value;
+          if (t !== "USDC" && t !== "ETH" && t !== "MUSD" && t !== "CUSTOM") t = "USDC";
+          transferWidget.setAttribute("token", t);
+          refreshTokenInfo();
+        });
+      }
+
+      function syncRecipient() {
+        if (!recipientInput || !transferWidget) return;
+        refreshTokenInfo();
+        var v = recipientInput.value.trim();
+        if (/^0x[0-9a-fA-F]{40}$/.test(v)) {
+          transferWidget.setAttribute("recipient", v);
+          recipientStatus.textContent = "Destination set.";
+          recipientStatus.classList.remove("bad");
+        } else {
+          transferWidget.setAttribute("recipient", "");
+          recipientStatus.textContent = v ? "Not a valid EVM address (expected 0x followed by 40 hex characters)." : "Enter a 0x address with 40 hex characters.";
+          recipientStatus.classList.add("bad");
+        }
+      }
+
+      if (recipientInput) {
+        recipientInput.addEventListener("input", syncRecipient);
+        syncRecipient();
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("[data-fill-recipient]"), function (btn) {
+        btn.addEventListener("click", function () {
+          recipientInput.value = btn.getAttribute("data-fill-recipient");
+          syncRecipient();
+        });
+      });
+
+
+      /* Custom ERC-20 (Transfer) */
+      var customBox = document.getElementById("custom-erc20-fields");
+      var customAddr = document.getElementById("custom-token-address");
+      var customSym = document.getElementById("custom-token-symbol");
+      var customDec = document.getElementById("custom-token-decimals");
+      var customNet = document.getElementById("custom-token-network");
+      var customLoad = document.getElementById("custom-token-load");
+      var customStatus = document.getElementById("custom-token-status");
+      function isCustomSelected() { return !!tokenSel && tokenSel.value === "CUSTOM"; }
+      function customDecimalsValue() {
+        var raw = customDec ? customDec.value.trim() : "";
+        return /^(?:[0-9]|1[0-8])$/.test(raw) ? raw : "18";
+      }
+      function setCustomStatus(text, bad) {
+        if (!customStatus) return;
+        customStatus.textContent = text;
+        customStatus.classList.toggle("bad", !!bad);
+      }
+      function applyCustomToken() {
+        if (!transferWidget) return;
+        var custom = isCustomSelected();
+        if (customBox) customBox.hidden = !custom;
+        if (!custom) return;
+        transferWidget.setAttribute("custom-token-fields", "false");
+        transferWidget.setAttribute("custom-token-address", customAddr ? customAddr.value.trim() : "");
+        transferWidget.setAttribute("custom-token-symbol", customSym ? customSym.value.trim() : "");
+        transferWidget.setAttribute("custom-token-decimals", customDecimalsValue());
+      }
+      function customNetworkLabel() {
+        var id = transferWidget ? transferWidget.getAttribute("chain-id") : "0x2105";
+        return id === "0x1" ? "Ethereum Mainnet" : "Base Mainnet (8453 / 0x2105)";
+      }
+      function customInfoText() {
+        var addr = customAddr ? customAddr.value.trim() : "";
+        var sym = (customSym && customSym.value.trim()) || "TOKEN";
+        var shown = /^0x[0-9a-fA-F]{40}$/.test(addr) ? addr : (addr ? "invalid contract address" : "enter a contract address");
+        return "Custom ERC-20 \u00b7 " + sym + " \u00b7 " + shown + " \u00b7 " + customDecimalsValue() + " decimals \u00b7 " + customNetworkLabel();
+      }
+      function syncCustomNetwork() {
+        if (!customNet || !transferWidget || !isCustomSelected()) return;
+        var rcpt = recipientInput ? recipientInput.value.trim() : "";
+        if (isCoinbaseReceive(rcpt)) {
+          customNet.value = "0x2105";
+          customNet.disabled = true;
+        } else {
+          customNet.disabled = false;
+        }
+        transferWidget.setAttribute("chain-id", customNet.value === "0x1" ? "0x1" : "0x2105");
+        transferWidget.removeAttribute("usdc-contract");
+      }
+      function decodeCustomSymbol(hex) {
+        var h = String(hex || "").replace(/^0x/i, "");
+        if (!h) return "";
+        var bytes = [];
+        for (var i = 0; i + 1 < h.length; i += 2) bytes.push(parseInt(h.slice(i, i + 2), 16));
+        function word(off) { if (off + 32 > bytes.length) return null; var n = 0; for (var j = 0; j < 32; j++) n = n * 256 + bytes[off + j]; return n; }
+        function text(arr) {
+          var clean = arr.filter(function (b) { return b !== 0; });
+          try { return new TextDecoder("utf-8").decode(new Uint8Array(clean)).trim(); }
+          catch (e) { return String.fromCharCode.apply(null, clean).trim(); }
+        }
+        if (bytes.length === 32) return text(bytes);
+        if (bytes.length < 64) return "";
+        var off = word(0);
+        if (off === null) return "";
+        var len = word(off);
+        if (len === null || len <= 0 || len > 64 || off + 32 + len > bytes.length) return "";
+        return text(bytes.slice(off + 32, off + 32 + len));
+      }
+      function findMetadataProvider() {
+        var w = transferWidget;
+        if (w && w._provider) return w._provider;
+        if (window.ethereum) return window.ethereum;
+        return null;
+      }
+      if (customLoad) {
+        customLoad.addEventListener("click", function () {
+          var addr = customAddr ? customAddr.value.trim() : "";
+          if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { setCustomStatus("Enter a contract address: 0x followed by 40 hex characters.", true); return; }
+          var provider = findMetadataProvider();
+          if (!provider || typeof provider.request !== "function") { setCustomStatus("No wallet provider is connected. Enter the symbol and decimals manually.", true); return; }
+          setCustomStatus("Loading token metadata\u2026", false);
+          var call = function (data) {
+            try {
+              return Promise.resolve(provider.request({ method: "eth_call", params: [{ to: addr, data: data }, "latest"] })).then(function (r) { return r; }, function () { return null; });
+            } catch (e) { return Promise.resolve(null); }
+          };
+          Promise.all([call("0x95d89b41"), call("0x313ce567")]).then(function (res) {
+            if (res[0] === null && res[1] === null) { setCustomStatus("Could not read token metadata from the wallet. Enter the symbol and decimals manually.", true); return; }
+            var sym = res[0] ? decodeCustomSymbol(res[0]).slice(0, 20) : "";
+            var dec = null;
+            if (res[1] && /^0x[0-9a-fA-F]+$/.test(res[1])) {
+              var n = parseInt(res[1], 16);
+              if (n >= 0 && n <= 18) dec = n;
+            }
+            if (sym && customSym) customSym.value = sym;
+            if (dec !== null && customDec) customDec.value = String(dec);
+            applyCustomToken();
+            refreshTokenInfo();
+            if (!sym && dec === null) setCustomStatus("The contract did not return token metadata. Enter the symbol and decimals manually.", true);
+            else setCustomStatus("Loaded " + (sym || "symbol unavailable") + (dec !== null ? " \u00b7 " + dec + " decimals" : " \u00b7 decimals unavailable") + ".", false);
+          }, function () {
+            setCustomStatus("Could not read token metadata from the wallet. Enter the symbol and decimals manually.", true);
+          });
+        });
+      }
+      [customAddr, customSym, customDec].forEach(function (el) {
+        if (!el) return;
+        el.addEventListener("input", function () {
+          setCustomStatus("", false);
+          applyCustomToken();
+          if (isCustomSelected()) refreshTokenInfo();
+        });
+      });
+      if (customNet) {
+        customNet.addEventListener("change", function () {
+          syncCustomNetwork();
+          if (isCustomSelected()) refreshTokenInfo();
+        });
+      }
+
+      /* Receive copy buttons */
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var text = btn.getAttribute("data-copy");
+          var done = function (ok) {
+            btn.textContent = ok ? "Copied" : "Copy failed";
+            setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+          } else {
+            done(fallbackCopy(text));
+          }
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    /* Luxor Platform API v2 - Get transactions. The API key is runtime-only (memory / optional sessionStorage). */
+    (function () {
+      var DEFAULT_BASE = "https://app.luxor.tech/api";
+      var KEY_SESSION = "luxorTxApiKey";
+      var BASE_STORE = "luxorTxApiBase";
+      var CURRENCIES = ["BTC", "SC", "ZEC", "LTC", "DOGE", "LTC_DOGE"];
+      var $ = function (id) { return document.getElementById(id); };
+      var root = $("luxor-tx");
+      if (!root) return;
+      var keyEl = $("ltx-key"), baseEl = $("ltx-base"), curEl = $("ltx-currency");
+      var startEl = $("ltx-start"), endEl = $("ltx-end"), subEl = $("ltx-subaccounts"), siteEl = $("ltx-site");
+      var typeEl = $("ltx-type"), pageEl = $("ltx-page"), sizeEl = $("ltx-size");
+      var statusEl = $("ltx-status"), tbody = $("ltx-tbody");
+      var prevBtn = $("ltx-prev"), nextBtn = $("ltx-next"), pageInfo = $("ltx-pageinfo");
+      var rememberEl = $("ltx-remember"), curlWrap = $("ltx-curl-wrap"), curlPre = $("ltx-curl");
+      var lastPagination = null;
+      var inFlight = 0;
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function setStatus(msg, state) { statusEl.textContent = msg; if (state) statusEl.setAttribute("data-state", state); else statusEl.removeAttribute("data-state"); }
+      function intOr(v, def, min, max) {
+        var n = parseInt(v, 10);
+        if (!isFinite(n)) n = def;
+        if (n < min) n = min;
+        if (max && n > max) n = max;
+        return n;
+      }
+      function base() {
+        var b = (baseEl.value || "").trim().replace(/\/+$/, "");
+        return b || DEFAULT_BASE;
+      }
+      function params() {
+        return {
+          currency: CURRENCIES.indexOf(curEl.value) >= 0 ? curEl.value : "BTC",
+          start: startEl.value,
+          end: endEl.value,
+          sub: subEl.value.trim(),
+          site: siteEl.value.trim(),
+          type: typeEl.value === "credit" || typeEl.value === "debit" ? typeEl.value : "",
+          page: intOr(pageEl.value, 1, 1),
+          size: intOr(sizeEl.value, 100, 1, 5000)
+        };
+      }
+      function buildUrl(p) {
+        var q = [];
+        if (p.sub) q.push("subaccount_names=" + encodeURIComponent(p.sub));
+        if (p.site) q.push("site_id=" + encodeURIComponent(p.site));
+        q.push("start_date=" + encodeURIComponent(p.start));
+        q.push("end_date=" + encodeURIComponent(p.end));
+        if (p.type) q.push("transaction_type=" + encodeURIComponent(p.type));
+        q.push("page_number=" + p.page);
+        q.push("page_size=" + p.size);
+        return base() + "/v2/pool/transactions/" + encodeURIComponent(p.currency) + "?" + q.join("&");
+      }
+      function curlFor(url) {
+        return 'curl -X GET "' + url + '" \\\n  -H "Authorization: Bearer <YOUR_LUXOR_API_KEY>" \\\n  -H "Accept: application/json"';
+      }
+      function validate(p) {
+        if (!p.start || !p.end) return "Start date and end date are required (YYYY-MM-DD).";
+        if (p.start > p.end) return "Start date must be on or before end date.";
+        return "";
+      }
+      function saveKey() {
+        try {
+          if (rememberEl.checked && keyEl.value) sessionStorage.setItem(KEY_SESSION, keyEl.value);
+          else sessionStorage.removeItem(KEY_SESSION);
+        } catch (e) {}
+      }
+      function saveBase() {
+        try {
+          var b = base();
+          if (b === DEFAULT_BASE) localStorage.removeItem(BASE_STORE); else localStorage.setItem(BASE_STORE, b);
+        } catch (e) {}
+      }
+
+      function fmtAmount(v) {
+        var n = Number(v);
+        return isFinite(n) && v !== null && v !== "" ? n.toFixed(8) : (v == null ? "" : String(v));
+      }
+      function fmtUsd(v) {
+        var n = Number(v);
+        if (!isFinite(n) || v === null || v === "") return v == null ? "" : String(v);
+        return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function cell(tr, text, cls) {
+        var td = document.createElement("td");
+        td.textContent = text == null ? "" : String(text);
+        if (cls) td.className = cls;
+        tr.appendChild(td);
+      }
+      function renderRows(list) {
+        tbody.textContent = "";
+        if (!list.length) {
+          var tr0 = document.createElement("tr");
+          var td0 = document.createElement("td");
+          td0.colSpan = 8; td0.textContent = "No transactions returned for these filters.";
+          tr0.appendChild(td0); tbody.appendChild(tr0);
+          return;
+        }
+        list.forEach(function (t) {
+          t = t || {};
+          var tr = document.createElement("tr");
+          cell(tr, t.date_time);
+          cell(tr, t.subaccount_name);
+          cell(tr, t.address_name);
+          cell(tr, t.transaction_category);
+          cell(tr, t.transaction_type);
+          cell(tr, fmtAmount(t.currency_amount) + (t.currency_type ? " " + t.currency_type : ""), "num");
+          cell(tr, fmtUsd(t.usd_equivalent), "num");
+          cell(tr, t.transaction_id, "mono");
+          tbody.appendChild(tr);
+        });
+      }
+      function hasUrl(u) { return typeof u === "string" && u.trim() !== ""; }
+      function renderPager(pg, fallbackPage) {
+        lastPagination = pg || null;
+        var page = pg && pg.page_number != null ? pg.page_number : fallbackPage;
+        var bits = ["Page " + page];
+        if (pg && pg.page_size != null) bits.push(pg.page_size + " per page");
+        if (pg && pg.item_count != null) bits.push(pg.item_count + " items");
+        pageInfo.textContent = bits.join(" \u00b7 ");
+        prevBtn.disabled = !(Number(page) > 1 || (pg && hasUrl(pg.previous_page_url)));
+        if (pg && Number(page) <= 1 && !hasUrl(pg.previous_page_url)) prevBtn.disabled = true;
+        nextBtn.disabled = !(pg && hasUrl(pg.next_page_url));
+      }
+      function clearPager() {
+        lastPagination = null;
+        prevBtn.disabled = true; nextBtn.disabled = true;
+        pageInfo.textContent = "Page \u2014";
+      }
+
+      function luxorError(status, body) {
+        var parts = ["Luxor API error HTTP " + status];
+        if (body && typeof body === "object") {
+          if (body.statusCode != null && Number(body.statusCode) !== status) parts.push("statusCode " + body.statusCode);
+          if (body.code) parts.push("code " + body.code);
+          if (body.error) parts.push(String(body.error));
+          if (body.message) parts.push(String(body.message));
+        } else if (typeof body === "string" && body.trim()) {
+          parts.push(body.trim().slice(0, 300));
+        }
+        if (status === 401 || status === 403) parts.push("Check that your Luxor Workspace API key is valid and has access to these subaccounts.");
+        return parts.join(" \u00b7 ");
+      }
+
+      function load(pageOverride) {
+        if (pageOverride) { pageEl.value = String(pageOverride); }
+        pageEl.value = String(intOr(pageEl.value, 1, 1));
+        sizeEl.value = String(intOr(sizeEl.value, 100, 1, 5000));
+        var p = params();
+        var err = validate(p);
+        if (err) { setStatus(err, "error"); return; }
+        var key = keyEl.value.trim();
+        if (!key) { setStatus("Enter your Luxor Workspace API key first. You can still use Copy curl to run the request manually.", "error"); return; }
+        saveKey(); saveBase();
+        var url = buildUrl(p);
+        var ticket = ++inFlight;
+        setStatus("Loading Luxor transactions\u2026", "loading");
+        var res0;
+        fetch(url, { method: "GET", headers: { "Authorization": "Bearer " + key, "Accept": "application/json" }, credentials: "omit", cache: "no-store" })
+          .then(function (res) {
+            res0 = res;
+            return res.text().then(function (txt) {
+              var body = null;
+              try { body = txt ? JSON.parse(txt) : null; } catch (e) { body = txt; }
+              return { ok: res.ok, status: res.status, body: body };
+            });
+          })
+          .then(function (r) {
+            if (ticket !== inFlight) return;
+            if (!r.ok) {
+              setStatus(luxorError(r.status, r.body), "error");
+              clearPager();
+              return;
+            }
+            var body = r.body && typeof r.body === "object" ? r.body : {};
+            var list = Array.isArray(body.transactions) ? body.transactions : [];
+            renderRows(list);
+            renderPager(body.pagination, p.page);
+            setStatus("Loaded " + list.length + " " + p.currency + " transaction" + (list.length === 1 ? "" : "s") + " (" + p.start + " to " + p.end + ").", "ok");
+          })
+          .catch(function (e) {
+            if (ticket !== inFlight) return;
+            clearPager();
+            var msg = (e && e.message) ? e.message : String(e);
+            if (e instanceof TypeError || /fetch|network|cors/i.test(msg)) {
+              setStatus("The browser blocked this request to " + base() + " (CORS or network error: " + msg + "). Luxor's API may not allow direct calls from this page's origin. Use Copy curl to run the same request from a terminal, or set the Luxor API base URL to a local proxy that forwards to https://app.luxor.tech/api and allows this origin.", "warn");
+            } else {
+              setStatus("Request failed: " + msg, "error");
+            }
+          });
+      }
+
+      function copyCurl() {
+        var p = params();
+        var err = validate(p);
+        if (err) { setStatus(err, "error"); return; }
+        var cmd = curlFor(buildUrl(p));
+        curlPre.textContent = cmd;
+        curlWrap.hidden = false;
+        function done() { setStatus("Copied curl command with the <YOUR_LUXOR_API_KEY> placeholder (your real key is not included).", "ok"); }
+        function fallback() {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = cmd; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px";
+            document.body.appendChild(ta); ta.select();
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            if (ok) done(); else setStatus("Curl command shown below; copy it manually.", "warn");
+          } catch (e) { setStatus("Curl command shown below; copy it manually.", "warn"); }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd).then(done, fallback);
+        else fallback();
+      }
+
+      // Defaults: start = 30 days ago, end = today (local date).
+      var today = new Date();
+      var ago = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30);
+      startEl.value = ymd(ago);
+      endEl.value = ymd(today);
+      try {
+        var sb = localStorage.getItem(BASE_STORE);
+        if (sb) baseEl.value = sb;
+        var sk = sessionStorage.getItem(KEY_SESSION);
+        if (sk) { keyEl.value = sk; rememberEl.checked = true; }
+      } catch (e) {}
+
+      $("ltx-fetch").addEventListener("click", function () { load(); });
+      $("ltx-copy-curl").addEventListener("click", copyCurl);
+      $("ltx-clear-key").addEventListener("click", function () {
+        keyEl.value = ""; rememberEl.checked = false;
+        try { sessionStorage.removeItem(KEY_SESSION); } catch (e) {}
+        setStatus("Luxor API key cleared.", "ok");
+      });
+      rememberEl.addEventListener("change", saveKey);
+      keyEl.addEventListener("change", saveKey);
+      baseEl.addEventListener("change", saveBase);
+      prevBtn.addEventListener("click", function () {
+        var cur = lastPagination && lastPagination.page_number != null ? Number(lastPagination.page_number) : intOr(pageEl.value, 1, 1);
+        load(Math.max(1, cur - 1));
+      });
+      nextBtn.addEventListener("click", function () {
+        var cur = lastPagination && lastPagination.page_number != null ? Number(lastPagination.page_number) : intOr(pageEl.value, 1, 1);
+        load(cur + 1);
+      });
+      [keyEl, startEl, endEl, subEl, siteEl].forEach(function (el) {
+        el.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); load(); } });
+      });
+    })();
+  </script>
+  <script>
+    /* Bitcoin Mining & Luxor Pool dashboard. Public read-only Mempool.space REST + WebSocket; no keys or secrets. */
+    (function () {
+      "use strict";
+      var root = document.getElementById("mining-dash");
+      if (!root) return;
+      var DEFAULT_BASE = "https://mempool.space/api";
+      var BASE_KEYS = ["cbmm.mempoolApiBase", "mempoolApiBase"];
+      var TIMEOUT_MS = 12000;
+      var last = { pool: null, pools: null, diff: null };
+      var inflight = false;
+      var queued = false;
+      var ws = null;
+      var wsAttempt = 0;
+      var wsTimer = null;
+      var wsSeenBlocks = false;
+      var blockDebounce = null;
+
+      function $(id) { return document.getElementById(id); }
+      function setField(name, text, dir) {
+        var el = root.querySelector('[data-md="' + name + '"]');
+        if (!el) return;
+        el.textContent = text;
+        if (dir) el.setAttribute("data-dir", dir); else el.removeAttribute("data-dir");
+      }
+      function normalizeBase(v) {
+        v = String(v || "").trim().replace(/\/+$/, "");
+        return /^https?:\/\//i.test(v) ? v : "";
+      }
+      function apiBase() {
+        for (var i = 0; i < BASE_KEYS.length; i++) {
+          try {
+            var v = normalizeBase(window.localStorage.getItem(BASE_KEYS[i]));
+            if (v) return v;
+          } catch (e) { /* storage unavailable */ }
+        }
+        return DEFAULT_BASE;
+      }
+      function fetchJson(url) {
+        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
+        return fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        }).then(function (d) { clearTimeout(timer); return d; }, function (err) {
+          clearTimeout(timer);
+          throw err;
+        });
+      }
+      /* Try the configured API base first, then fall back to the public Mempool.space API. */
+      function fetchWithFallback(path) {
+        var base = apiBase();
+        return fetchJson(base + path).catch(function (err) {
+          if (base === DEFAULT_BASE) throw err;
+          return fetchJson(DEFAULT_BASE + path);
+        });
+      }
+      function fmtInt(n) { return Number(n).toLocaleString("en-US"); }
+      function fmtEH(h) {
+        var n = Number(h);
+        if (!isFinite(n) || n <= 0) return "\u2014";
+        return (n / 1e18).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EH/s";
+      }
+      function fmtPct(x, digits) {
+        var n = Number(x);
+        if (!isFinite(n)) return "\u2014";
+        return n.toFixed(digits === undefined ? 2 : digits) + "%";
+      }
+      function fmtSignedPct(x) {
+        var n = Number(x);
+        if (!isFinite(n)) return "\u2014";
+        return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+      }
+      function fmtDuration(ms) {
+        var s = Math.round(Number(ms) / 1000);
+        if (!isFinite(s) || s < 0) return "\u2014";
+        var m = Math.floor(s / 60);
+        return m + "m " + (s % 60) + "s";
+      }
+      function fmtDate(ms) {
+        var d = new Date(Number(ms));
+        if (isNaN(d.getTime())) return "\u2014";
+        try { return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return d.toLocaleString(); }
+      }
+      function errText(err) {
+        if (!err) return "unknown error";
+        if (err.name === "AbortError") return "timed out";
+        return err.message || String(err);
+      }
+      function showErr(id, text) {
+        var el = $(id);
+        if (!el) return;
+        el.textContent = text || "";
+        el.hidden = !text;
+      }
+
+      function renderPool() {
+        var p = last.pool;
+        if (!p) return;
+        var bc = p.blockCount || {};
+        var bs = p.blockShare || {};
+        setField("hashrate", fmtEH(p.estimatedHashrate));
+        setField("blocks24h", bc["24h"] !== undefined ? fmtInt(bc["24h"]) : "\u2014");
+        setField("blocks1w", bc["1w"] !== undefined ? fmtInt(bc["1w"]) : "\u2014");
+        setField("blocksAll", bc.all !== undefined ? fmtInt(bc.all) : "\u2014");
+        setField("health", p.avgBlockHealth !== undefined && p.avgBlockHealth !== null ? fmtPct(p.avgBlockHealth) : "\u2014");
+        var reward = Number(p.totalReward);
+        setField("reward", isFinite(reward) ? (reward / 1e8).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " BTC" : "\u2014");
+        if (bs["1w"] !== undefined) setField("share", fmtPct(Number(bs["1w"]) * 100));
+      }
+      function isLuxor(p) { return String(p.slug || "").toLowerCase() === "luxor" || String(p.name || "").toLowerCase() === "luxor"; }
+      function renderLeaderboard() {
+        var d = last.pools;
+        if (!d || !Array.isArray(d.pools)) return;
+        var pools = d.pools.slice().sort(function (a, b) { return (a.rank || 0) - (b.rank || 0); });
+        var total = Number(d.blockCount) || pools.reduce(function (s, p) { return s + (Number(p.blockCount) || 0); }, 0);
+        var luxIdx = -1;
+        pools.forEach(function (p, i) { if (isLuxor(p)) luxIdx = i; });
+        if (luxIdx >= 0) {
+          var lx = pools[luxIdx];
+          var rank = lx.rank || (luxIdx + 1);
+          setField("rank", "#" + rank + " of " + pools.length);
+          if (total > 0) setField("share", fmtPct((Number(lx.blockCount) || 0) / total * 100));
+        } else {
+          setField("rank", "Not ranked");
+        }
+        var rows = pools.slice(0, 10);
+        if (luxIdx >= 10) rows.push(pools[luxIdx]);
+        var tbody = root.querySelector("#md-leaderboard tbody");
+        tbody.textContent = "";
+        rows.forEach(function (p, i) {
+          var tr = document.createElement("tr");
+          if (isLuxor(p)) tr.setAttribute("data-luxor", "true");
+          var cells = [
+            "#" + (p.rank || (i + 1)),
+            String(p.name || "Unknown"),
+            fmtInt(p.blockCount || 0),
+            total > 0 ? fmtPct((Number(p.blockCount) || 0) / total * 100) : "\u2014"
+          ];
+          cells.forEach(function (c, j) {
+            var td = document.createElement("td");
+            td.textContent = c;
+            if (j >= 2) td.className = "num";
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        $("md-leader-note").textContent = "Top 10 of " + pools.length + " pools by blocks found in the last week (" + fmtInt(total) + " blocks total). Luxor is highlighted.";
+      }
+      function renderDifficulty() {
+        var d = last.diff;
+        if (!d) return;
+        var prog = Math.max(0, Math.min(100, Number(d.progressPercent) || 0));
+        $("md-diff-fill").style.width = prog.toFixed(2) + "%";
+        $("md-diff-bar").setAttribute("aria-valuenow", prog.toFixed(1));
+        setField("diffProgress", fmtPct(prog));
+        var ch = Number(d.difficultyChange);
+        setField("diffChange", fmtSignedPct(ch), ch > 0 ? "up" : ch < 0 ? "down" : null);
+        setField("diffRemaining", d.remainingBlocks !== undefined ? fmtInt(d.remainingBlocks) + (d.nextRetargetHeight ? " (retarget at block " + fmtInt(d.nextRetargetHeight) + ")" : "") : "\u2014");
+        setField("diffDate", fmtDate(d.estimatedRetargetDate));
+        setField("diffAvg", fmtDuration(d.timeAvg));
+        setField("diffPrev", fmtSignedPct(d.previousRetarget));
+      }
+      function setStatus(state, text) {
+        var el = $("md-status");
+        el.setAttribute("data-state", state);
+        el.textContent = text;
+      }
+
+      function load(reason) {
+        if (inflight) { queued = true; return Promise.resolve(); }
+        inflight = true;
+        setStatus("loading", "Loading mining data\u2026");
+        var results = {};
+        function run(key, path) {
+          return fetchWithFallback(path).then(function (d) { results[key] = { ok: true, data: d }; }, function (e) { results[key] = { ok: false, error: e }; });
+        }
+        return Promise.all([
+          run("pool", "/v1/mining/pool/luxor"),
+          run("pools", "/v1/mining/pools/1w"),
+          run("diff", "/v1/difficulty-adjustment")
+        ]).then(function () {
+          var okCount = 0;
+          var failed = [];
+          if (results.pool.ok && results.pool.data && results.pool.data.pool) { last.pool = results.pool.data; okCount++; renderPool(); showErr("md-pool-error", ""); }
+          else failed.push("Luxor pool stats (" + (results.pool.ok ? "unexpected response" : errText(results.pool.error)) + ")");
+          if (results.pools.ok && results.pools.data && Array.isArray(results.pools.data.pools)) { last.pools = results.pools.data; okCount++; renderLeaderboard(); }
+          else failed.push("pool leaderboard (" + (results.pools.ok ? "unexpected response" : errText(results.pools.error)) + ")");
+          if (results.diff.ok && results.diff.data && results.diff.data.progressPercent !== undefined) { last.diff = results.diff.data; okCount++; renderDifficulty(); showErr("md-diff-error", ""); }
+          else failed.push("difficulty adjustment (" + (results.diff.ok ? "unexpected response" : errText(results.diff.error)) + ")");
+
+          if (!results.pool.ok || !results.pools.ok) {
+            showErr("md-pool-error", "Some Luxor pool data is unavailable right now" + (last.pool || last.pools ? "; showing the last successful values." : "."));
+          }
+          if (!results.diff.ok) showErr("md-diff-error", "Difficulty adjustment is unavailable right now" + (last.diff ? "; showing the last successful values." : "."));
+
+          var when = new Date().toLocaleTimeString();
+          var suffix = reason ? " \u00b7 " + reason : "";
+          if (okCount === 3) setStatus("live", "Live \u00b7 updated " + when + suffix);
+          else if (okCount > 0) setStatus("partial", "Partial \u00b7 unavailable: " + failed.join(", ") + " \u00b7 " + when + suffix);
+          else setStatus("offline", "Offline \u00b7 Mempool.space mining APIs unavailable (" + failed.join(", ") + "). Retrying on Refresh." + suffix);
+        }).catch(function (e) {
+          setStatus("offline", "Offline \u00b7 " + errText(e));
+        }).then(function () {
+          inflight = false;
+          if (queued) { queued = false; load(reason); }
+        });
+      }
+
+      /* WebSocket: refresh mining data when a new block arrives. */
+      function wsUrl() {
+        return apiBase().replace(/^http/i, "ws") + "/v1/ws";
+      }
+      function scheduleReconnect() {
+        if (wsTimer) return;
+        var delay = Math.min(30000, 1000 * Math.pow(2, wsAttempt));
+        wsAttempt++;
+        wsTimer = setTimeout(function () { wsTimer = null; connectWs(); }, delay);
+      }
+      function connectWs() {
+        if (typeof WebSocket !== "function") return;
+        try { if (ws) { ws.onclose = null; ws.close(); } } catch (e) { /* ignore */ }
+        wsSeenBlocks = false;
+        try { ws = new WebSocket(wsUrl()); } catch (e) { scheduleReconnect(); return; }
+        ws.onopen = function () {
+          wsAttempt = 0;
+          try { ws.send(JSON.stringify({ action: "want", data: ["blocks"] })); } catch (e) { /* ignore */ }
+        };
+        ws.onmessage = function (ev) {
+          var msg;
+          try { msg = JSON.parse(ev.data); } catch (e) { return; }
+          if (!msg || typeof msg !== "object") return;
+          var isNewBlock = false;
+          if (msg.block) isNewBlock = true;
+          else if (Array.isArray(msg.blocks)) {
+            if (wsSeenBlocks) isNewBlock = true;
+            wsSeenBlocks = true;
+          }
+          if (!isNewBlock) return;
+          if (blockDebounce) clearTimeout(blockDebounce);
+          blockDebounce = setTimeout(function () { blockDebounce = null; load("new block"); }, 3000);
+        };
+        ws.onclose = function () { scheduleReconnect(); };
+        ws.onerror = function () { try { ws.close(); } catch (e) { /* ignore */ } };
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+        }
+        return legacyCopy(text);
+      }
+      function legacyCopy(text) {
+        return new Promise(function (resolve, reject) {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            ok ? resolve() : reject(new Error("copy failed"));
+          } catch (e) { reject(e); }
+        });
+      }
+      root.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("[data-md-copy]") : null;
+        if (!btn) return;
+        var text = btn.getAttribute("data-md-copy");
+        copyText(text).then(function () {
+          $("md-copy-status").textContent = "Copied: " + text;
+        }, function () {
+          $("md-copy-status").textContent = "Copy failed. Select the URL and copy it manually.";
+        });
+      });
+
+      $("md-refresh").addEventListener("click", function () { load("manual refresh"); });
+      var pageRefresh = document.getElementById("btc-refresh");
+      if (pageRefresh) pageRefresh.addEventListener("click", function () { load("manual refresh"); });
+      /* Reload when the Mempool API base URL setting changes. */
+      ["btc-api-save", "btc-api-reset"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener("click", function () { setTimeout(function () { load("API base changed"); connectWs(); }, 0); });
+      });
+
+      load();
+      connectWs();
+      setInterval(function () { if (!document.hidden) load(); }, 120000);
     })();
   </script>
 </body>
