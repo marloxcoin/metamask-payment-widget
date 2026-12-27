@@ -120,7 +120,7 @@ npm run serve    # mm-snap serve; serves the Snap at http://localhost:8080
 
 Then set `snap-id="local:http://localhost:8080"` on the widget. Local Snaps must be loaded from a page served over http://localhost (not a `file://` page), using MetaMask Flask. For production, publish the Snap to npm and use its `npm:` id.
 
-`snap/snap.manifest.json` grants `endowment:rpc` with `dapps: true` and the `snap_dialog` permission. The `shasum` is a placeholder until `mm-snap build` fills it in.
+`snap/snap.manifest.json` grants `endowment:rpc` with `dapps: true` and the `snap_dialog` permission. `mm-snap build` writes `snap/dist/bundle.js` and replaces the manifest `shasum` with the real Snap checksum. The Snap source is `snap/src/index.tsx`, configured by `snap/snap.config.js`.
 
 ## Demo
 
