@@ -6,24 +6,18 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   dependency-review:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: snap
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v5
         with:
-          node-version: 20
-      - name: Ensure lockfile for audit
-        run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts
-          fi
-      - name: Audit Snap dependencies (high+)
-        run: npm audit --audit-level=high
+          fail-on-severity: high
+          # Optional: comment a summary on the PR (requires pull-requests: write)
+          # comment-summary-in-pr: always
