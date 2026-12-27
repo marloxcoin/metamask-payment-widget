@@ -129,8 +129,8 @@
       <div style="display:grid; gap:8px; margin:10px 0 14px;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <span><strong>Receiving wallet:</strong></span>
-          <code>0xbfe9af3ca746ca173266c2838cb3c62211af33a2</code>
-          <button type="button" onclick="navigator.clipboard.writeText('0xbfe9af3ca746ca173266c2838cb3c62211af33a2'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500);" style="font:inherit; padding:4px 10px; border-radius:6px; border:1px solid #d6d3d1; background:#fff; cursor:pointer;">Copy</button>
+          <code>0x796eD02C4476046371A31E89A07B6366FdC1F4CE</code>
+          <button type="button" onclick="navigator.clipboard.writeText('0x796eD02C4476046371A31E89A07B6366FdC1F4CE'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500);" style="font:inherit; padding:4px 10px; border-radius:6px; border:1px solid #d6d3d1; background:#fff; cursor:pointer;">Copy</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <span><strong>Source / reference wallet:</strong></span>
@@ -139,7 +139,7 @@
         </div>
       </div>
       <pre>&lt;script src="metamask-pay-widget.js"&gt;&lt;/script&gt;
-&lt;metamask-pay-widget recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2" token="USDC" amount="10000"&gt;&lt;/metamask-pay-widget&gt;</pre>
+&lt;metamask-pay-widget recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE" token="USDC" amount="10000"&gt;&lt;/metamask-pay-widget&gt;</pre>
     </div>
 
     <div class="grid">
@@ -148,7 +148,7 @@
         <p>Default token is USDC on Ethereum Mainnet. The amount can be edited.</p>
         <metamask-pay-widget
           id="widget-usdc"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="USDC"
           amount="10000"
           chain-id="0x1">
@@ -161,7 +161,7 @@
         <p>Pay with MetaMask USD (mUSD) on Ethereum Mainnet. The amount can be edited. mUSD is a token contract, not a wallet recipient.</p>
         <metamask-pay-widget
           id="widget-musd"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="MUSD"
           amount="100"
           chain-id="0x1">
@@ -177,7 +177,7 @@
         <p><code>modal="true"</code> shows a button that opens the payment dialog.</p>
         <metamask-pay-widget
           id="widget-eth"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="ETH"
           amount="0.05"
           modal="true"
@@ -190,7 +190,7 @@
         <p>With <code>snap-id</code>, the companion Snap asks for confirmation before the transaction is sent. Serve the Snap from <code>snap/</code> locally.</p>
         <metamask-pay-widget
           id="widget-snap"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="USDC"
           amount="25"
           snap-id="local:http://localhost:8080"
@@ -238,18 +238,18 @@
           </div>
           <div>
             <label for="transfer-recipient">Destination wallet</label>
-            <input id="transfer-recipient" type="text" spellcheck="false" autocomplete="off" placeholder="0x&hellip;" value="0xbfe9af3ca746ca173266c2838cb3c62211af33a2">
+            <input id="transfer-recipient" type="text" spellcheck="false" autocomplete="off" placeholder="0x&hellip;" value="0x796eD02C4476046371A31E89A07B6366FdC1F4CE">
             <p class="flow-hint" id="transfer-recipient-status">Enter a 0x address with 40 hex characters.</p>
           </div>
         </div>
         <div class="quick-fill">
           <span>Use a saved receiving address:</span>
-          <button type="button" class="mini-btn" data-fill-recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2">0xbfe9&hellip;33a2</button>
+          <button type="button" class="mini-btn" data-fill-recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE">0x796e&hellip;F4CE</button>
           <button type="button" class="mini-btn" data-fill-recipient="0xc62d6e624beef04A2382DD9d07bEf15f2e190E92">0xc62d&hellip;0E92</button>
         </div>
         <metamask-pay-widget
           id="widget-transfer"
-          recipient="0xbfe9af3ca746ca173266c2838cb3c62211af33a2"
+          recipient="0x796eD02C4476046371A31E89A07B6366FdC1F4CE"
           token="USDC"
           chain-id="0x1"
           label="Transfer">
@@ -265,7 +265,7 @@
       <div class="flow-card">
         <div class="recv-list">
           <div class="recv-row"><span class="recv-kind">EVM</span><code>0xc62d6e624beef04A2382DD9d07bEf15f2e190E92</code><button type="button" class="mini-btn" data-copy="0xc62d6e624beef04A2382DD9d07bEf15f2e190E92">Copy</button><a class="mini-btn" href="https://etherscan.io/address/0xc62d6e624beef04A2382DD9d07bEf15f2e190E92" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Etherscan</a></div>
-          <div class="recv-row"><span class="recv-kind">EVM</span><code>0xbfe9af3ca746ca173266c2838cb3c62211af33a2</code><button type="button" class="mini-btn" data-copy="0xbfe9af3ca746ca173266c2838cb3c62211af33a2">Copy</button><a class="mini-btn" href="https://etherscan.io/address/0xbfe9af3ca746ca173266c2838cb3c62211af33a2" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Etherscan</a></div>
+          <div class="recv-row"><span class="recv-kind">EVM</span><code>0x796eD02C4476046371A31E89A07B6366FdC1F4CE</code><button type="button" class="mini-btn" data-copy="0x796eD02C4476046371A31E89A07B6366FdC1F4CE">Copy</button><a class="mini-btn" href="https://etherscan.io/address/0x796eD02C4476046371A31E89A07B6366FdC1F4CE" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Etherscan</a></div>
           <div class="recv-row"><span class="recv-kind">Bitcoin</span><a href="https://mempool.space/address/1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa" target="_blank" rel="noopener noreferrer"><code>1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa</code></a><button type="button" class="mini-btn" data-copy="1KcVhRAdJc7DJSTDB6b6S8KSZ2BYjSoifa">Copy</button></div>
           <div class="recv-row"><span class="recv-kind">Bitcoin</span><a href="https://mempool.space/address/1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM" target="_blank" rel="noopener noreferrer"><code>1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM</code></a><button type="button" class="mini-btn" data-copy="1A6Tb3rjPtgDExuf7bYyR2RNSjw3GmgwYM">Copy</button></div>
         </div>
