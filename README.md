@@ -179,6 +179,19 @@ python3 -m http.server 8000
 
 Then visit http://localhost:8000/demo.html.
 
+## GitHub Pages
+
+Enable GitHub Pages in the repository settings with **GitHub Actions** as the source.
+The root `index.html` is the hosted demo, and `.github/workflows/pages.yml` deploys
+the repository contents on pushes to `main`.
+
+## MetaMask Agent Wallet
+
+For agent-assisted requests that need user approval, follow MetaMask's
+[Approve requests guide](https://docs.metamask.io/agent-wallet/approve-requests/).
+The guide covers approval flows for Agent Wallet integrations. It is not used
+automatically by the standalone payment widget or the companion Snap.
+
 ## Open without a server
 
 `web/open-me.html` is a single self-contained copy of the demo, with the widget script inlined. Open it directly in a browser (including from the iPhone Files app) with no unzip and no web server. A copy is also at `/workspace/metamask-pay-widget-open-me.html` next to the archives.
