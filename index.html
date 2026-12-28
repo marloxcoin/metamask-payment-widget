@@ -4073,5 +4073,470 @@
   })();
   </script>
 
+<!-- BEGIN stripe-privy-bridge-stack -->
+<section id="stripe-privy-bridge-stack" aria-labelledby="spb-title" data-backend-url="http://127.0.0.1:8088">
+  <style>
+    #stripe-privy-bridge-stack { max-width: 1100px; margin: 28px auto 40px; padding: 18px 16px; border: 1px solid #2a2f3a; border-radius: 14px; background: #0b0d12; color: #e6e8ee; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color-scheme: dark; box-sizing: border-box; }
+    #stripe-privy-bridge-stack *, #stripe-privy-bridge-stack *::before, #stripe-privy-bridge-stack *::after { box-sizing: border-box; }
+    #stripe-privy-bridge-stack h2 { margin: 0 0 6px; font-size: 1.25rem; color: #f5f6fa; }
+    #stripe-privy-bridge-stack h3 { margin: 0 0 8px; font-size: 1.02rem; color: #f5f6fa; }
+    #stripe-privy-bridge-stack p { margin: 6px 0; }
+    #stripe-privy-bridge-stack a { color: #9db4ff; }
+    #stripe-privy-bridge-stack code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; background: #161a23; padding: 1px 5px; border-radius: 5px; color: #d7dcf0; }
+    #stripe-privy-bridge-stack .spb-muted { color: #a3a9b8; font-size: 0.9rem; }
+    #stripe-privy-bridge-stack .spb-card { margin-top: 14px; padding: 14px; border: 1px solid #262c38; border-radius: 12px; background: #11141b; }
+    #stripe-privy-bridge-stack .spb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+    #stripe-privy-bridge-stack .spb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    #stripe-privy-bridge-stack label { display: block; font-size: 0.85rem; color: #c3c8d6; margin-bottom: 4px; }
+    #stripe-privy-bridge-stack input, #stripe-privy-bridge-stack select { width: 100%; font: inherit; font-size: 0.92rem; padding: 8px 10px; border-radius: 8px; border: 1px solid #343b4a; background: #0b0d12; color: #e6e8ee; }
+    #stripe-privy-bridge-stack button, #stripe-privy-bridge-stack a.spb-btn { display: inline-block; font: inherit; font-size: 0.9rem; font-weight: 600; padding: 8px 12px; border-radius: 8px; border: 1px solid #3a4254; background: #1b2030; color: #eef0f7; cursor: pointer; text-decoration: none; }
+    #stripe-privy-bridge-stack button.spb-primary, #stripe-privy-bridge-stack a.spb-primary { background: #635bff; border-color: #635bff; color: #fff; }
+    #stripe-privy-bridge-stack button:disabled { opacity: 0.55; cursor: default; }
+    #stripe-privy-bridge-stack .spb-status { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: #161a23; color: #cfd4e2; font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #stripe-privy-bridge-stack .spb-status[data-kind="ok"] { border-left: 3px solid #3ecf8e; }
+    #stripe-privy-bridge-stack .spb-status[data-kind="warn"] { border-left: 3px solid #f5a524; }
+    #stripe-privy-bridge-stack .spb-status[data-kind="err"] { border-left: 3px solid #f25f5c; }
+    #stripe-privy-bridge-stack pre { margin: 8px 0 0; padding: 10px; border-radius: 8px; background: #07090d; color: #d7dcf0; font-size: 0.8rem; max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #stripe-privy-bridge-stack pre:empty { display: none; }
+    #stripe-privy-bridge-stack ul { margin: 6px 0 6px 18px; padding: 0; }
+    #stripe-privy-bridge-stack dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0; font-size: 0.9rem; }
+    #stripe-privy-bridge-stack dt { color: #a3a9b8; }
+    #stripe-privy-bridge-stack dd { margin: 0; overflow-wrap: anywhere; }
+    #stripe-privy-bridge-stack iframe { width: 100%; height: 720px; margin-top: 10px; border: 1px solid #262c38; border-radius: 12px; background: #0b0d12; }
+    #stripe-privy-bridge-stack iframe[hidden] { display: none; }
+  </style>
+
+  <h2 id="spb-title">Stripe Checkout, Stablecoins, Privy &amp; Bridge</h2>
+  <p class="spb-muted">Live Stripe payment links, the local Stripe Checkout Elements page (night mode), Stripe stablecoin payments, Privy wallet infrastructure, and Bridge orchestration and issuance. These panels talk to the local Stripe backend and never store secret keys in this page.</p>
+
+  <div class="spb-card" id="spb-backend-card">
+    <h3>Local backend</h3>
+    <div class="spb-grid">
+      <div>
+        <label for="spb-backend">Backend URL</label>
+        <input id="spb-backend" type="url" inputmode="url" spellcheck="false" autocomplete="off" value="http://127.0.0.1:8088">
+      </div>
+    </div>
+    <div class="spb-row">
+      <button type="button" id="spb-refresh" class="spb-primary">Refresh all statuses</button>
+      <button type="button" id="spb-backend-save">Use this backend</button>
+    </div>
+    <p class="spb-status" id="spb-backend-status" role="status">Not checked yet.</p>
+  </div>
+
+  <div class="spb-card" id="spb-stripe-card">
+    <h3>Stripe: Accept a payment &amp; Stablecoins</h3>
+    <div class="spb-row">
+      <a class="spb-btn spb-primary" id="spb-link-10k" href="https://buy.stripe.com/28E5kFgJi93hav30YQ5Vu00" target="_blank" rel="noopener noreferrer">Pay $10,000 USD (live Payment Link)</a>
+      <a class="spb-btn spb-primary" id="spb-link-15k" href="https://buy.stripe.com/7sY4gBdx6bbp7iRazq5Vu01" target="_blank" rel="noopener noreferrer">Pay $15,000 USD (live Payment Link)</a>
+    </div>
+    <p class="spb-muted">The $10,000 link accepts Card, Link, Cash App Pay, Amazon Pay, and Crypto (USDC). The $15,000 link accepts Card, Link, Cash App Pay, and Amazon Pay. A completed live payment appears in the Stripe Dashboard.</p>
+    <div class="spb-row">
+      <a class="spb-btn" id="spb-open-checkout" href="http://127.0.0.1:8088/checkout" target="_blank" rel="noopener noreferrer">Open local Checkout Elements (night)</a>
+      <button type="button" id="spb-embed-checkout">Embed Checkout Elements below</button>
+      <button type="button" id="spb-hide-checkout" hidden>Hide embed</button>
+      <a class="spb-btn" id="spb-open-embedded" href="http://127.0.0.1:8088/checkout/embedded" target="_blank" rel="noopener noreferrer">Open embedded checkout page</a>
+      <a class="spb-btn" id="spb-open-stablecoins" href="http://127.0.0.1:8088/stablecoins" target="_blank" rel="noopener noreferrer">Open Stablecoins page</a>
+      <a class="spb-btn" href="https://docs.stripe.com/stablecoins" target="_blank" rel="noopener noreferrer">Stripe Stablecoins docs</a>
+    </div>
+    <p class="spb-muted">Checkout Elements uses <code>ui_mode: "elements"</code> with the <code>night</code> appearance. The page creates its session through <code>POST /api/checkout/elements-session</code>, collects email and payment details, confirms with <code>checkout.loadActions()</code> and <code>actions.confirm()</code>, and returns to <code>/done</code>.</p>
+    <iframe id="spb-checkout-frame" title="Stripe Checkout Elements" hidden></iframe>
+    <div class="spb-row">
+      <button type="button" id="spb-create-session">Create Checkout Elements session</button>
+      <button type="button" id="spb-check-session" disabled>Check session status</button>
+    </div>
+    <dl id="spb-stripe-summary">
+      <dt>Backend mode</dt><dd id="spb-mode">-</dd>
+      <dt>Publishable key</dt><dd id="spb-pk">-</dd>
+      <dt>Appearance theme</dt><dd id="spb-theme">-</dd>
+      <dt>Product</dt><dd id="spb-product">-</dd>
+      <dt>Price</dt><dd id="spb-price">-</dd>
+      <dt>Amount</dt><dd id="spb-amount">-</dd>
+      <dt>Stablecoin payments</dt><dd id="spb-stable">-</dd>
+      <dt>Supported stablecoins</dt><dd id="spb-stable-list">-</dd>
+    </dl>
+    <p class="spb-muted"><strong>Stablecoins:</strong> Stripe accepts stablecoin payments (for example USDC) through Checkout and Payment Links, and settles them to your Stripe balance. The live $10,000 Payment Link offers Crypto (USDC). Reference receiving address for Base Mainnet native USDC (<code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code>): <code>0x796eD02C4476046371A31E89A07B6366FdC1F4CE</code>.</p>
+    <p class="spb-status" id="spb-stripe-status" role="status">Not checked yet.</p>
+    <pre id="spb-session-out"></pre>
+  </div>
+
+  <div class="spb-card" id="spb-privy-card">
+    <h3>Privy wallet infrastructure</h3>
+    <p class="spb-muted">Embedded and server-controlled wallets on Ethereum, Solana, Tempo, and Base, plus external wallets such as MetaMask and Phantom. Credentials stay on the local backend (<code>PRIVY_APP_ID</code> and <code>PRIVY_APP_SECRET</code>).</p>
+    <div class="spb-row">
+      <button type="button" id="spb-privy-refresh">Refresh Privy status</button>
+      <button type="button" id="spb-privy-list">List server wallets</button>
+      <a class="spb-btn" id="spb-open-privy" href="http://127.0.0.1:8088/privy" target="_blank" rel="noopener noreferrer">Open Privy page</a>
+      <a class="spb-btn" href="https://docs.privy.io/" target="_blank" rel="noopener noreferrer">Privy docs</a>
+    </div>
+    <div class="spb-grid">
+      <div>
+        <label for="spb-privy-chain">Chain type for a new server wallet</label>
+        <select id="spb-privy-chain">
+          <option value="ethereum">ethereum (Ethereum, Base, and other EVM chains)</option>
+          <option value="solana">solana</option>
+        </select>
+      </div>
+    </div>
+    <div class="spb-row">
+      <button type="button" id="spb-privy-create">Create server wallet</button>
+    </div>
+    <p class="spb-status" id="spb-privy-status" role="status">Not checked yet.</p>
+    <pre id="spb-privy-out"></pre>
+  </div>
+
+  <div class="spb-card" id="spb-bridge-card">
+    <h3>Bridge &amp; Bridge Issuance</h3>
+    <p class="spb-muted">Bridge orchestrates stablecoin movement: custodial wallets, transfers between fiat rails and stablecoins, virtual accounts, liquidation addresses, and external accounts. Bridge Issuance lets an approved issuer mint and burn its own stablecoin against reserves. The Bridge API key stays on the local backend (<code>BRIDGE_API_KEY</code>).</p>
+    <ul class="spb-muted">
+      <li>Wallets: list Bridge wallets and balances.</li>
+      <li>Transfers: move funds between wallets, external accounts, and supported chains.</li>
+      <li>Issuance: view issued stablecoins, reserves, and mint or burn (drain) activity.</li>
+    </ul>
+    <div class="spb-row">
+      <button type="button" id="spb-bridge-refresh">Refresh Bridge status</button>
+      <button type="button" id="spb-bridge-wallets">List Bridge wallets</button>
+      <button type="button" id="spb-bridge-transfers">List transfers</button>
+      <button type="button" id="spb-bridge-issuance">Issuance overview</button>
+      <a class="spb-btn" id="spb-open-bridge" href="http://127.0.0.1:8088/bridge" target="_blank" rel="noopener noreferrer">Open Bridge page</a>
+      <a class="spb-btn" href="https://apidocs.bridge.xyz/platform/issuance/overview" target="_blank" rel="noopener noreferrer">Bridge Issuance docs</a>
+    </div>
+    <p class="spb-status" id="spb-bridge-status" role="status">Not checked yet.</p>
+    <pre id="spb-bridge-out"></pre>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var root = document.getElementById("stripe-privy-bridge-stack");
+    if (!root || root.getAttribute("data-spb-bound") === "1") return;
+    root.setAttribute("data-spb-bound", "1");
+    var DEFAULT_BACKEND = "http://127.0.0.1:8088";
+    var STORE_KEY = "spbBackendUrl";
+    var lastSessionId = null;
+
+    function $(id) { return document.getElementById(id); }
+    function setStatus(id, text, kind) {
+      var el = $(id);
+      if (!el) return;
+      el.textContent = text;
+      if (kind) el.setAttribute("data-kind", kind); else el.removeAttribute("data-kind");
+    }
+    function normalizeBase(value) {
+      var v = String(value || "").trim().replace(/\/+$/, "");
+      if (!/^https?:\/\/[^\s]+$/i.test(v)) return null;
+      return v;
+    }
+    function initialBackend() {
+      var q = null;
+      try {
+        var params = new URLSearchParams(window.location.search);
+        q = params.get("backend") || params.get("backend_url") || params.get("data-backend-url");
+      } catch (e) {}
+      var candidates = [q, null, root.getAttribute("data-backend-url"), DEFAULT_BACKEND];
+      try { candidates[1] = window.localStorage.getItem(STORE_KEY); } catch (e) {}
+      for (var i = 0; i < candidates.length; i++) {
+        var n = normalizeBase(candidates[i]);
+        if (n) return n;
+      }
+      return DEFAULT_BACKEND;
+    }
+    var backend = initialBackend();
+
+    function applyBackendLinks() {
+      $("spb-backend").value = backend;
+      $("spb-open-checkout").href = backend + "/checkout";
+      $("spb-open-embedded").href = backend + "/checkout/embedded";
+      $("spb-open-stablecoins").href = backend + "/stablecoins";
+      $("spb-open-privy").href = backend + "/privy";
+      $("spb-open-bridge").href = backend + "/bridge";
+      var frame = $("spb-checkout-frame");
+      if (!frame.hidden) frame.src = backend + "/checkout";
+    }
+
+    var SECRET_KEY = /(secret|api[_-]?key|private[_-]?key|authorization|password|token$|access[_-]?token|client_secret)/i;
+    function redact(value, depth) {
+      depth = depth || 0;
+      if (depth > 8) return "...";
+      if (Array.isArray(value)) return value.slice(0, 50).map(function (v) { return redact(v, depth + 1); });
+      if (value && typeof value === "object") {
+        var out = {};
+        Object.keys(value).forEach(function (k) {
+          out[k] = SECRET_KEY.test(k) && value[k] ? "[hidden]" : redact(value[k], depth + 1);
+        });
+        return out;
+      }
+      if (typeof value === "string" && /^(sk|rk)_(live|test)_/.test(value)) return "[hidden]";
+      return value;
+    }
+    function showJson(id, data) {
+      var el = $(id);
+      if (!el) return;
+      try { el.textContent = JSON.stringify(redact(data), null, 2); } catch (e) { el.textContent = String(data); }
+    }
+
+    var sameOriginTried = false;
+    function request(path, options) {
+      return rawRequest(backend + path, options).then(function (r) {
+        // If the browser blocks the cross-origin call (no CORS headers) or the backend is down,
+        // fall back to same-origin paths, which work when this page is served by the backend
+        // itself or by a local server that forwards /api to it.
+        var isDefault = backend === DEFAULT_BACKEND;
+        var pageIsHttp = /^https?:$/.test(window.location.protocol);
+        if (!r.network || !isDefault || !pageIsHttp || window.location.origin === backend) return r;
+        return rawRequest(path, options).then(function (r2) {
+          if (!r2.network && r2.status !== 404) {
+            backend = window.location.origin;
+            sameOriginTried = true;
+            applyBackendLinks();
+            return r2;
+          }
+          return r;
+        });
+      });
+    }
+    function rawRequest(url, options) {
+      options = options || {};
+      var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+      var init = { method: options.method || "GET", headers: { "Accept": "application/json" }, signal: ctrl ? ctrl.signal : undefined };
+      if (options.body !== undefined) {
+        init.headers["Content-Type"] = "application/json";
+        init.body = JSON.stringify(options.body);
+      }
+      return fetch(url, init).then(function (res) {
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text.slice(0, 500) }; }
+          return { ok: res.ok, status: res.status, data: data, network: false };
+        });
+      }).catch(function (err) {
+        return { ok: false, status: 0, data: null, network: true, message: err && err.name === "AbortError" ? "timed out" : "unreachable" };
+      }).then(function (r) { if (timer) clearTimeout(timer); return r; });
+    }
+
+    function errorText(r) {
+      if (!r || !r.data) return "";
+      var d = r.data;
+      if (d.error && typeof d.error === "object") return d.error.message || d.error.code || "";
+      if (typeof d.error === "string") return d.error;
+      if (typeof d.detail === "string") return d.detail;
+      if (typeof d.message === "string") return d.message;
+      return "";
+    }
+    function isUnconfigured(r) {
+      if (!r) return false;
+      if (r.status === 503 || r.status === 501) return true;
+      var d = r.data || {};
+      if (d.configured === false || d.enabled === false) return true;
+      return /not configured|unconfigured|missing/i.test(errorText(r));
+    }
+    function networkHint() {
+      var hint = "Could not reach the local backend at " + backend + ".";
+      if (window.location.protocol === "file:") {
+        hint += " If the backend is running, the browser may block requests from a page opened as a file. Open this widget from a local web server, or use the Open buttons above, which load the backend pages directly.";
+      } else {
+        hint += " Start the local Stripe backend, or check the Backend URL. If the backend is running, the browser may be blocking cross-origin requests from this page because the backend does not send CORS headers; serving this widget from the backend itself avoids that.";
+      }
+      return hint;
+    }
+
+    function loadStripe() {
+      return Promise.all([request("/api/checkout/config"), request("/api/checkout/product"), request("/health"), request("/api/stablecoins/config")]).then(function (rs) {
+        var cfg = rs[0], prod = rs[1], health = rs[2], stable = rs[3];
+        var st = stable.data || {};
+        if (stable.ok) {
+          $("spb-stable").textContent = (st.accept_stablecoin_payments ? "accepted" : "not enabled") + (st.payment_method ? " (" + st.payment_method + ")" : "") + (st.settlement ? ", settled in " + String(st.settlement).toUpperCase() : "");
+          $("spb-stable-list").textContent = Array.isArray(st.supported_stablecoins) ? st.supported_stablecoins.join(", ") : "-";
+        } else {
+          $("spb-stable").textContent = stable.network ? "backend unreachable" : (stable.status === 404 ? "status route not available on this backend yet" : "unavailable (HTTP " + stable.status + ")");
+          $("spb-stable-list").textContent = "-";
+        }
+        if (cfg.network && prod.network) {
+          setStatus("spb-backend-status", networkHint(), "err");
+          setStatus("spb-stripe-status", networkHint(), "err");
+          return;
+        }
+        var h = health.data || {};
+        setStatus("spb-backend-status", "Backend reachable at " + backend + (h.status ? " (health: " + h.status + ")" : "") + ".", "ok");
+        var c = cfg.data || {};
+        $("spb-mode").textContent = cfg.ok ? String(c.mode || "unknown") : "unavailable (HTTP " + cfg.status + ")";
+        $("spb-pk").textContent = cfg.ok ? (c.publishable_key_configured ? "configured on the backend" : "not configured on the backend yet") : "-";
+        var theme = c.appearance && c.appearance.theme ? c.appearance.theme : (c.elementsOptions && c.elementsOptions.appearance && c.elementsOptions.appearance.theme);
+        $("spb-theme").textContent = theme || "-";
+        var p = prod.data || {};
+        $("spb-product").textContent = prod.ok ? String(p.product_id || "-") : "unavailable (HTTP " + prod.status + ")";
+        $("spb-price").textContent = prod.ok ? String(p.price_id || "-") : "-";
+        $("spb-amount").textContent = prod.ok ? String(p.display_amount || (p.amount != null ? p.amount + " " + (p.currency || "") : "-")) : "-";
+        if (cfg.ok || prod.ok) {
+          var note = "Stripe Checkout config and product loaded.";
+          if (cfg.ok && !c.publishable_key_configured) note += " The backend has no Stripe publishable key set yet, so Checkout Elements cannot start a payment until it is configured on the server.";
+          setStatus("spb-stripe-status", note, cfg.ok && c.publishable_key_configured ? "ok" : "warn");
+        } else {
+          setStatus("spb-stripe-status", "Stripe checkout endpoints answered with HTTP " + cfg.status + ". " + errorText(cfg), "warn");
+        }
+      });
+    }
+
+    function createSession() {
+      setStatus("spb-stripe-status", "Creating a Checkout Elements session...", null);
+      return request("/api/checkout/elements-session", { method: "POST", body: { use_default_price: true } }).then(function (r) {
+        if (r.network) { setStatus("spb-stripe-status", networkHint(), "err"); return; }
+        if (!r.ok) {
+          setStatus("spb-stripe-status", "Session not created (HTTP " + r.status + "). " + (errorText(r) || "Check the backend Stripe configuration."), "warn");
+          showJson("spb-session-out", r.data);
+          return;
+        }
+        var d = r.data || {};
+        lastSessionId = d.id || null;
+        $("spb-check-session").disabled = !lastSessionId;
+        showJson("spb-session-out", { id: d.id, status: d.status, ui_mode: d.ui_mode, amount_total: d.amount_total, currency: d.currency, livemode: d.livemode });
+        setStatus("spb-stripe-status", "Checkout Elements session created" + (d.livemode === true ? " in live mode" : "") + ". Open the local Checkout Elements page to pay.", "ok");
+      });
+    }
+
+    function checkSession() {
+      if (!lastSessionId) return;
+      return request("/api/checkout/elements-session/" + encodeURIComponent(lastSessionId)).then(function (r) {
+        if (r.network) { setStatus("spb-stripe-status", networkHint(), "err"); return; }
+        if (!r.ok) { setStatus("spb-stripe-status", "Could not read session status (HTTP " + r.status + "). " + errorText(r), "warn"); return; }
+        var d = r.data || {};
+        showJson("spb-session-out", { id: d.id, status: d.status, payment_status: d.payment_status, amount_total: d.amount_total, currency: d.currency, livemode: d.livemode });
+        setStatus("spb-stripe-status", "Session status: " + (d.status || "unknown") + ", payment: " + (d.payment_status || "unknown") + ".", d.payment_status === "paid" ? "ok" : null);
+      });
+    }
+
+    function describeService(name, r, setupHint, statusId) {
+      if (r.network) { setStatus(statusId, networkHint(), "err"); return false; }
+      if (r.status === 404) {
+        setStatus(statusId, name + " routes are not available on this backend yet (HTTP 404). " + setupHint, "warn");
+        return false;
+      }
+      if (isUnconfigured(r)) {
+        setStatus(statusId, name + " is not configured on the local backend yet. " + setupHint + (errorText(r) ? " (" + errorText(r) + ")" : ""), "warn");
+        return false;
+      }
+      if (!r.ok) {
+        setStatus(statusId, name + " request failed (HTTP " + r.status + "). " + errorText(r), "err");
+        return false;
+      }
+      return true;
+    }
+
+    var PRIVY_HINT = "Set PRIVY_APP_ID and PRIVY_APP_SECRET in the local backend environment, then refresh.";
+    function loadPrivy() {
+      return request("/api/privy/config").then(function (r) {
+        if (r.ok && r.data) {
+          var d = r.data;
+          showJson("spb-privy-out", d);
+          var chains = Array.isArray(d.supported_chains) ? " Chains: " + d.supported_chains.join(", ") + "." : "";
+          var ext = Array.isArray(d.external_wallets) ? " External wallets: " + d.external_wallets.join(", ") + "." : "";
+          if (d.configured === false) setStatus("spb-privy-status", "Privy configuration loaded, but Privy is not configured on the local backend yet. " + PRIVY_HINT + chains + ext, "warn");
+          else setStatus("spb-privy-status", "Privy is configured on the local backend." + chains + ext, "ok");
+          return;
+        }
+        if (!describeService("Privy", r, PRIVY_HINT, "spb-privy-status")) { if (r.data) showJson("spb-privy-out", r.data); return; }
+      });
+    }
+    function listPrivy() {
+      setStatus("spb-privy-status", "Loading Privy server wallets...", null);
+      return request("/api/privy/wallets").then(function (r) {
+        if (!describeService("Privy", r, PRIVY_HINT, "spb-privy-status")) { if (r.data) showJson("spb-privy-out", r.data); return; }
+        showJson("spb-privy-out", r.data);
+        var d = r.data || {};
+        var list = Array.isArray(d) ? d : (d.data || d.wallets || []);
+        setStatus("spb-privy-status", "Privy server wallets loaded" + (Array.isArray(list) ? " (" + list.length + ")" : "") + ".", "ok");
+      });
+    }
+    function createPrivy() {
+      var chain = $("spb-privy-chain").value || "ethereum";
+      setStatus("spb-privy-status", "Requesting a new Privy server wallet...", null);
+      return request("/api/privy/wallets", { method: "POST", body: { chain_type: chain } }).then(function (r) {
+        if (!describeService("Privy", r, PRIVY_HINT, "spb-privy-status")) { if (r.data) showJson("spb-privy-out", r.data); return; }
+        showJson("spb-privy-out", r.data);
+        setStatus("spb-privy-status", "Privy server wallet created.", "ok");
+      });
+    }
+
+    var BRIDGE_HINT = "Set BRIDGE_API_KEY in the local backend environment, then refresh.";
+    function loadBridge() {
+      return request("/api/bridge/config").then(function (r) {
+        if (r.ok && r.data) {
+          var d = r.data;
+          showJson("spb-bridge-out", d);
+          var caps = d.issuance && Array.isArray(d.issuance.capabilities) ? " Issuance capabilities: " + d.issuance.capabilities.join(", ") + "." : "";
+          if (d.configured === false) setStatus("spb-bridge-status", "Bridge configuration loaded, but Bridge is not configured on the local backend yet. " + BRIDGE_HINT + caps, "warn");
+          else setStatus("spb-bridge-status", "Bridge is configured on the local backend." + caps, "ok");
+          return;
+        }
+        if (!describeService("Bridge", r, BRIDGE_HINT, "spb-bridge-status")) { if (r.data) showJson("spb-bridge-out", r.data); return; }
+      });
+    }
+    function bridgeGet(paths, label) {
+      setStatus("spb-bridge-status", "Loading " + label + "...", null);
+      var i = 0;
+      function next() {
+        return request(paths[i]).then(function (r) {
+          if (r.status === 404 && i < paths.length - 1 && !isUnconfigured(r)) { i++; return next(); }
+          if (r.ok && r.data && paths[i] === "/api/bridge/issuance") {
+            showJson("spb-bridge-out", r.data);
+            if (r.data.configured === false) setStatus("spb-bridge-status", "Bridge issuance overview loaded. Bridge is not configured on the local backend yet. " + BRIDGE_HINT, "warn");
+            else setStatus("spb-bridge-status", "Bridge issuance overview loaded.", "ok");
+            return;
+          }
+          if (!describeService("Bridge", r, BRIDGE_HINT, "spb-bridge-status")) { if (r.data) showJson("spb-bridge-out", r.data); return; }
+          showJson("spb-bridge-out", r.data);
+          setStatus("spb-bridge-status", label.charAt(0).toUpperCase() + label.slice(1) + " loaded from " + paths[i] + ".", "ok");
+        });
+      }
+      return next();
+    }
+
+    function refreshAll() {
+      return Promise.all([loadStripe(), loadPrivy(), loadBridge()]);
+    }
+
+    function bind() {
+      applyBackendLinks();
+      $("spb-refresh").addEventListener("click", refreshAll);
+      $("spb-backend-save").addEventListener("click", function () {
+        var n = normalizeBase($("spb-backend").value);
+        if (!n) { setStatus("spb-backend-status", "Enter a backend URL that starts with http:// or https://.", "warn"); return; }
+        backend = n;
+        try { window.localStorage.setItem(STORE_KEY, backend); } catch (e) {}
+        applyBackendLinks();
+        refreshAll();
+      });
+      $("spb-embed-checkout").addEventListener("click", function () {
+        var frame = $("spb-checkout-frame");
+        frame.hidden = false;
+        frame.src = backend + "/checkout";
+        $("spb-hide-checkout").hidden = false;
+      });
+      $("spb-hide-checkout").addEventListener("click", function () {
+        var frame = $("spb-checkout-frame");
+        frame.hidden = true;
+        frame.removeAttribute("src");
+        $("spb-hide-checkout").hidden = true;
+      });
+      $("spb-create-session").addEventListener("click", createSession);
+      $("spb-check-session").addEventListener("click", checkSession);
+      $("spb-privy-refresh").addEventListener("click", loadPrivy);
+      $("spb-privy-list").addEventListener("click", listPrivy);
+      $("spb-privy-create").addEventListener("click", createPrivy);
+      $("spb-bridge-refresh").addEventListener("click", loadBridge);
+      $("spb-bridge-wallets").addEventListener("click", function () { bridgeGet(["/api/bridge/wallets"], "Bridge wallets"); });
+      $("spb-bridge-transfers").addEventListener("click", function () { bridgeGet(["/api/bridge/transfers"], "Bridge transfers"); });
+      $("spb-bridge-issuance").addEventListener("click", function () { bridgeGet(["/api/bridge/issuance", "/api/bridge/issuance/overview", "/api/bridge/stablecoins"], "Bridge issuance overview"); });
+      refreshAll();
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+    else bind();
+  })();
+  </script>
+</section>
+<!-- END stripe-privy-bridge-stack -->
+
 </body>
 </html>
